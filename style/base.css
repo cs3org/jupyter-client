@@ -737,3 +737,16 @@
 .swan-quota-bar-critical {
   background: var(--jp-error-color1, #d32f2f);
 }
+
+/* ============================================================
+ * Read-only folders — note under the file browser breadcrumbs
+ * ============================================================ */
+
+.swan-readonly-banner {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--jp-border-color2);
+  background: var(--jp-layout-color2);
+  color: var(--jp-ui-font-color2);
+  font-size: var(--jp-ui-font-size0);
+}

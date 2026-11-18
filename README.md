@@ -45,7 +45,7 @@ The CS3 Contents Manager consists of several key components:
 
 ### JupyterLab Extension
 
-The bundled labextension (`@cs3org/cs3-jupyter-client`) provides four plugins:
+The bundled labextension (`@cs3org/cs3-jupyter-client`) provides five plugins:
 
 - **Spaces** - sidebar panel listing CERNBox Spaces (projects) the user has access to
 - **Shares** - sidebar panel showing incoming and outgoing CERNBox shared folders
@@ -54,6 +54,9 @@ The bundled labextension (`@cs3org/cs3-jupyter-client`) provides four plugins:
   CS3 lock is held while a document is open and released when the last session
   closes it. Without the labextension installed, locks are only taken on save
   and released when they expire (`lock_expiration`).
+- **Read-only Folders** - disables creating, uploading, pasting, renaming,
+  deleting and sharing in folders the user can only read, such as "Can view"
+  shares.
 
 ## Installation
 

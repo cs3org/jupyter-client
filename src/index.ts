@@ -7,6 +7,7 @@ import { SpacesWidget } from './spaces-widget';
 import { openEditShareModal } from './share-edit-modal';
 import { attachQuotaIndicator } from './quota-widget';
 import { DocumentLockTracker } from './locking';
+import { trackReadOnlyFolders } from './read-only';
 
 /**
  * The Shares plugin.
@@ -125,4 +126,22 @@ const lockingPlugin: JupyterFrontEndPlugin<void> = {
   }
 };
 
-export default [sharesPlugin, spacesPlugin, quotaPlugin, lockingPlugin];
+/**
+ * The Read-only Folders plugin.
+ *
+ * Disables creating, uploading, pasting, renaming, deleting and sharing while the
+ * default file browser shows a folder the user cannot write to, and shows
+ * a note under the breadcrumbs.
+ */
+const readOnlyPlugin: JupyterFrontEndPlugin<void> = {
+  id: '@cs3org/cs3-jupyter-client:read-only',
+  description: 'Disable write actions in read-only CERNBox folders',
+  autoStart: true,
+  requires: [IDefaultFileBrowser],
+  activate: (app: JupyterFrontEnd, fileBrowser: IDefaultFileBrowser) => {
+    console.log('[cs3org/cs3-jupyter-client] Activating read-only plugin');
+    trackReadOnlyFolders(app, fileBrowser);
+  }
+};
+
+export default [sharesPlugin, spacesPlugin, quotaPlugin, lockingPlugin, readOnlyPlugin];
