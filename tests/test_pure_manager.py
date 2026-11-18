@@ -76,6 +76,25 @@ def test_model_read_only_when_foreign_locked(manager, patch_cs3):
     assert model["writable"] is False
 
 
+def test_model_read_only_without_write_permission(manager, patch_cs3):
+    """A folder shared with "Can view" is reported read-only, not just its files."""
+    patch_cs3.put(f"{ROOT}/share", DIR)
+    patch_cs3.put(f"{ROOT}/share/f.txt", b"x")
+    plain_stat = patch_cs3.stat
+
+    def stat(token, resource):
+        info = plain_stat(token, resource)
+        if info.path.startswith(f"{ROOT}/share"):
+            info.permission_set.create_container = False
+            info.permission_set.delete = False
+        return info
+
+    patch_cs3.stat = stat
+    assert asyncio.run(manager.get("share", content=False))["writable"] is False
+    assert asyncio.run(manager.get("share/f.txt", content=False))["writable"] is False
+    assert asyncio.run(manager.get("", content=False))["writable"] is True
+
+
 def test_delete_foreign_locked_rejected(manager, patch_cs3):
     patch_cs3.put(f"{ROOT}/f.txt", b"x", lock={"app_name": "collabora", "lock_id": "x"})
     with pytest.raises(HTTPError) as exc:
