@@ -262,10 +262,15 @@ class CS3VirtualFileSystem:
     def access(self, path: str, mode: int) -> bool:
         """Check file access permissions."""
         try:
-            if self._stat_cached(path) is None:
+            info = self._stat_cached(path)
+            if info is None:
                 ## kept raising rather than returning False: callers rely on a
                 ## missing path surfacing as FileNotFoundError, not "no access"
                 raise NotFoundException("not found")
+            ## a successful stat only proves read access; write access comes
+            ## from the permission set (e.g. a "Can view" share has none)
+            if mode & os.W_OK:
+                return StatResult(info).writeable
             return True
         except PermissionError:
             return False
