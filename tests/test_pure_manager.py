@@ -90,9 +90,9 @@ def test_model_read_only_without_write_permission(manager, patch_cs3):
         return info
 
     patch_cs3.stat = stat
-    assert asyncio.run(manager.get("share", content=False))["writable"] is False
-    assert asyncio.run(manager.get("share/f.txt", content=False))["writable"] is False
-    assert asyncio.run(manager.get("", content=False))["writable"] is True
+    assert not asyncio.run(manager.get("share", content=False))["writable"]
+    assert not asyncio.run(manager.get("share/f.txt", content=False))["writable"]
+    assert asyncio.run(manager.get("", content=False))["writable"]
 
 
 def test_delete_foreign_locked_rejected(manager, patch_cs3):
