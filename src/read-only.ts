@@ -117,6 +117,6 @@ export function trackReadOnlyFolders(app: JupyterFrontEnd, fileBrowser: FileBrow
     }
   };
 
-  fileBrowser.model.pathChanged.connect(() => void update());
-  void fileBrowser.model.restored.then(update);
+  fileBrowser.model.pathChanged.connect(update);
+  fileBrowser.model.restored.then(update);
 }
