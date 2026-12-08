@@ -80,7 +80,7 @@ pip install -e .
 # Alternative manual install
 # jlpm install
 # jlpm build
-# jupyter labextension develop . --overwrite
+# jupyter-builder build --development True .
 
 # Verify the extension is loaded
 jupyter labextension list
