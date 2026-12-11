@@ -74,6 +74,7 @@ select = [
     "SIM",  # flake8-simplify
     "TID",  # flake8-tidy-imports
     "PERF", # perflint
+    "FURB", # refurb
 ]
 extend-ignore = [
     "E501", # line too long
