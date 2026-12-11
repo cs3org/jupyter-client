@@ -75,6 +75,10 @@ select = [
     "TID",  # flake8-tidy-imports
     "PERF", # perflint
     "FURB", # refurb
+    "PT",   # flake8-pytest-style
+    # TODO:
+    # "PL",   # pylint
+    # "TRY",  # tryceratops
 ]
 extend-ignore = [
     "E501", # line too long
@@ -82,3 +86,4 @@ extend-ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106"]
+"cs3_jupyter/*" = ["PT"]
