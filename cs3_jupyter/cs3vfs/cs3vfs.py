@@ -119,8 +119,7 @@ class CS3VirtualFileSystem:
             if result is None:
                 return False
 
-            is_file = hasattr(result, 'type') and result.type == cs3spr.ResourceType.RESOURCE_TYPE_FILE
-            return is_file
+            return hasattr(result, 'type') and result.type == cs3spr.ResourceType.RESOURCE_TYPE_FILE
         except Exception:
             return False
 
@@ -455,5 +454,4 @@ class CS3VirtualFileSystem:
 # Convenience function to create a global CS3 file system instance
 def create_cs3_filesystem(config, root_path, client_id = None, client_secret = None) -> CS3VirtualFileSystem:
     """Create a CS3FileSystem instance."""
-    cs3_fs = CS3VirtualFileSystem(config, root_path, client_id=client_id, client_secret=client_secret)
-    return cs3_fs
+    return CS3VirtualFileSystem(config, root_path, client_id=client_id, client_secret=client_secret)
