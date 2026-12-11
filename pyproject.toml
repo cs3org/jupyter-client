@@ -72,6 +72,7 @@ select = [
     "RSE", # flake8-raise
     "RET", # flake8-return
     "SIM", # flake8-simplify
+    "TID", # flake8-tidy-imports
 ]
 extend-ignore = [
     "E501", # line too long

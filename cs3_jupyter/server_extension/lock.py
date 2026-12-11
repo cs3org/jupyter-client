@@ -3,8 +3,8 @@ from tornado import web
 from jupyter_server.base.handlers import APIHandler
 from jupyter_server.utils import url_path_join
 
-from ..cs3vfs.cs3lock import LOCK_FOREIGN, LOCK_NO_FILE
-from ..cs3vfs.statuscodehandler import FileLockedError
+from cs3_jupyter.cs3vfs.cs3lock import LOCK_FOREIGN, LOCK_NO_FILE
+from cs3_jupyter.cs3vfs.statuscodehandler import FileLockedError
 
 
 class LockHandler(APIHandler):
