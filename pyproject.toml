@@ -20,8 +20,8 @@ dependencies = [
 dev = [
     "ruff==0.17.6",
     "jupyterlab>=4",
-    "pytest",
-    "pytest-jupyter[server]",
+    "pytest==9.2.0",
+    "pytest-jupyter[server]==0.11.0",
 ]
 
 [tool.hatch.build.targets.wheel]

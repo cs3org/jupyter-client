@@ -530,8 +530,8 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "jupyterlab", specifier = ">=4" },
-    { name = "pytest" },
-    { name = "pytest-jupyter", extras = ["server"] },
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-jupyter", extras = ["server"], specifier = "==0.11.0" },
     { name = "ruff", specifier = "==0.17.6" },
 ]
 
