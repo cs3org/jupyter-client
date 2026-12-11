@@ -39,8 +39,7 @@ class CS3FileCheckpoints(CS3FileManagerMixin,AsyncCheckpoints):
                 "last_modified": last_modified,
             }
         # Return a mock checkpoint if no versions exist, otherwise jupyter won't open the file.
-        else:
-            return self._get_mock_checkpoint(path, contents_mgr)
+        return self._get_mock_checkpoint(path, contents_mgr)
 
 
 
@@ -50,28 +49,28 @@ class CS3FileCheckpoints(CS3FileManagerMixin,AsyncCheckpoints):
         # "0_0" is the placeholder for files without reva versions yet;
         # there is nothing to restore.
         if checkpoint_id == "0_0":
-            return None
+            return
         os_path = contents_mgr._get_os_path(path)
         try:
             contents_mgr.restore_file_version(os_path, checkpoint_id)
         except FileLockedError as e:
             raise HTTPError(423, f"{path} is locked") from e
-        return None
+        return
 
     # No need to construct info dict, reva handles versioning.
     async def checkpoint_model(self, checkpoint_id, os_path):
         """construct the info dict for a given checkpoint"""
-        return None
+        return
 
     # Renaming checkpoints is not needed, reva handles versioning.
     async def rename_checkpoint(self, checkpoint_id, old_path, new_path):
         """Rename a checkpoint from old_path to new_path."""
-        return None
+        return
 
     # Deleting checkpoints is not needed, reva handles versioning.
     async def delete_checkpoint(self, checkpoint_id, path):
         """delete a file's checkpoint"""
-        return None
+        return
 
     # Reva handles versioning, so list all versions as checkpoints.
     # FIXME: we want to decouple this from CS3FileManagerMixin but

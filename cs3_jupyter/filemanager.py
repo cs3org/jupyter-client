@@ -155,7 +155,7 @@ class CS3FileContentsManager(CS3FileManagerMixin):
         if not self.is_dir(os_path):
             raise web.HTTPError(404, four_o_four)
         ## replaced is_hidden with implementation above
-        elif not self.allow_hidden and is_hidden(os_path, self.root_dir):
+        if not self.allow_hidden and is_hidden(os_path, self.root_dir):
             self.log.info("Refusing to serve hidden directory %r, via 404 Error", os_path)
             raise web.HTTPError(404, four_o_four)
 

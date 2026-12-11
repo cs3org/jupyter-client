@@ -62,8 +62,7 @@ class UpstreamLargeFileManager(UpstreamFileManager):
 
             self.emit(data={"action": "save", "path": path})
             return model
-        else:
-            return await super().save(model, path)
+        return await super().save(model, path)
 
     # Upstream uses os.open and f.write, we need to use cs3_fs
     # upstream also takes into account if it's a symlink, we skip that here

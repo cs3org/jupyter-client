@@ -25,7 +25,7 @@ class CS3Sharing:
             )
             if resource_info is None:
                 raise web.HTTPError(404, f"Resource not found: {path}")
-            share = self.client.share.create_share(
+            return self.client.share.create_share(
                 self.auth.get_token(),
                 resource_info,
                 opaque_id,
@@ -33,7 +33,6 @@ class CS3Sharing:
                 role,
                 grantee_type,
             )
-            return share
         except Exception as e:
             self.status_handler.handle_errors(e)
 
@@ -134,7 +133,7 @@ class CS3Sharing:
             )
             if resource_info is None:
                 raise web.HTTPError(404, f"Resource not found: {path}")
-            share = self.client.share.create_public_share(
+            return self.client.share.create_public_share(
                 self.auth.get_token(),
                 resource_info,
                 role=role,
@@ -145,7 +144,6 @@ class CS3Sharing:
                 notify_uploads=notify_uploads,
                 notify_uploads_extra_recipients=notify_uploads_extra_recipients,
             )
-            return share
         except Exception as e:
             self.status_handler.handle_errors(e)
 
