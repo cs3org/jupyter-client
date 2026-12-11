@@ -114,10 +114,10 @@ class CS3FileCheckpoints(CS3FileManagerMixin,AsyncCheckpoints):
         except Exception:
             mtime = datetime.datetime.now().timestamp()
         ts = datetime.datetime.fromtimestamp(mtime)
-        return dict(
-                id = "0_0",
-                last_modified = ts.strftime('%Y-%m-%dT%H:%M:%S'),
-            )
+        return {
+                "id": "0_0",
+                "last_modified": ts.strftime('%Y-%m-%dT%H:%M:%S'),
+            }
 
     # Error Handling
     def no_such_checkpoint(self, path, checkpoint_id):
