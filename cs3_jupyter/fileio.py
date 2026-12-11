@@ -301,12 +301,12 @@ class CS3FileManagerMixin(CS3Mixin, LoggingConfigurable):
     async def _copy(self, src, dest):
         """copy src to dest using cs3 filesystem while checking permissions"""
         if not self.access(src, os.R_OK):
-            self.log.debug("Source file, %s, is not readable", src, exc_info=True)
+            self.log.debug("Source file, %s, is not readable", src)
             raise PermissionError(errno.EACCES, f"File is not readable: {src}")
 
         dest_parent = os.path.dirname(dest) or dest
         if not self.access(dest_parent, os.W_OK):
-            self.log.debug("Destination directory, %s, is not writable", dest_parent, exc_info=True)
+            self.log.debug("Destination directory, %s, is not writable", dest_parent)
             raise PermissionError(errno.EACCES, f"Destination is not writable: {dest}")
 
         await self.copyfile(src, dest)
