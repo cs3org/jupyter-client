@@ -47,18 +47,20 @@ class StatusCodeHandler:
 
 
 class ErrorToHttpCode:
+    # Handlers mostly see the builtin errors handle_errors raises, and only
+    # sometimes a cs3client one that was never translated, so both are mapped.
     def map_exception_to_http_code(self, e: Exception) -> int:
-        if isinstance(e, FileLockedException):
+        if isinstance(e, (FileLockedError, FileLockedException)):
             return 423  # Locked
-        if isinstance(e, AlreadyExistsException):
+        if isinstance(e, (FileExistsError, AlreadyExistsException)):
             return 409  # Conflict
-        if isinstance(e, UnimplementedException):
+        if isinstance(e, (NotImplementedError, UnimplementedException)):
             return 501  # Not Implemented
-        if isinstance(e, NotFoundException):
+        if isinstance(e, (FileNotFoundError, NotFoundException)):
             return 404  # Not Found
         if isinstance(e, (AuthenticationException, SecretNotSetException)):
             return 401  # Unauthorized
-        if isinstance(e, PermissionDeniedException):
+        if isinstance(e, (PermissionError, PermissionDeniedException)):
             return 403  # Forbidden
         if isinstance(e, ValueError):
             return 400  # Bad Request
