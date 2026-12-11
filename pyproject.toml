@@ -55,24 +55,25 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = [
-    "B",   # flake8-bugbear
-    "E",   # pycodestyle (errors)
-    "W",   # pycodestyle (warnings)
-    "F",   # pyflakes
-    "N",   # pep8-naming
-    "UP",  # pyupgrade
-    "S",   # flake8-bandit
-    "COM", # flake8-commas
-    "RUF", # ruff
-    "C4",  # flake8-comprehensions
-    "T10", # flake8-debugger
-    "EXE", # flake8-executable
-    "ISC", # flake8-implicit-str-concat
-    "PIE", # flake8-pie
-    "RSE", # flake8-raise
-    "RET", # flake8-return
-    "SIM", # flake8-simplify
-    "TID", # flake8-tidy-imports
+    "B",    # flake8-bugbear
+    "E",    # pycodestyle (errors)
+    "W",    # pycodestyle (warnings)
+    "F",    # pyflakes
+    "N",    # pep8-naming
+    "UP",   # pyupgrade
+    "S",    # flake8-bandit
+    "COM",  # flake8-commas
+    "RUF",  # ruff
+    "C4",   # flake8-comprehensions
+    "T10",  # flake8-debugger
+    "EXE",  # flake8-executable
+    "ISC",  # flake8-implicit-str-concat
+    "PIE",  # flake8-pie
+    "RSE",  # flake8-raise
+    "RET",  # flake8-return
+    "SIM",  # flake8-simplify
+    "TID",  # flake8-tidy-imports
+    "PERF", # perflint
 ]
 extend-ignore = [
     "E501", # line too long
