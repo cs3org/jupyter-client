@@ -69,6 +69,7 @@ select = [
     "EXE", # flake8-executable
     "ISC", # flake8-implicit-str-concat
     "PIE", # flake8-pie
+    "RSE", # flake8-raise
 ]
 extend-ignore = [
     "E501", # line too long
