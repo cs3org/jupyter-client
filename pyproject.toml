@@ -19,7 +19,6 @@ dependencies = [
 [dependency-groups]
 dev = [
     "ruff==0.17.6",
-    "sphinx==7.4.7",
     "jupyterlab>=4",
     "pytest",
     "pytest-jupyter[server]",
