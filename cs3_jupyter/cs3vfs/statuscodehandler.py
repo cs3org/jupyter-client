@@ -5,6 +5,8 @@ Authors: Rasmus Oscar Welander.
 Emails: rasmus.oscar.welander@cern.ch.
 """
 
+import errno
+
 from cs3client.exceptions import (
     AuthenticationException,
     PermissionDeniedException,
@@ -23,6 +25,12 @@ class FileLockedError(OSError):
     pass
 
 
+# The token is the problem (expired, or not read yet), not the permissions:
+# the only failure worth re-reading the token file and retrying for.
+class CS3AuthError(PermissionError):
+    pass
+
+
 class StatusCodeHandler:
     def handle_errors(self, e: Exception) -> None:
 
@@ -35,9 +43,10 @@ class StatusCodeHandler:
         if isinstance(e, NotFoundException):
             raise FileNotFoundError("No such file or directory")
         if isinstance(e, (AuthenticationException, SecretNotSetException)):
-            raise PermissionError("Authentication failed")
+            raise CS3AuthError("Authentication failed")
         if isinstance(e, PermissionDeniedException):
-            raise PermissionError("Permission denied")
+            # EACCES lets perm_to_403 turn it into a 403.
+            raise PermissionError(errno.EACCES, "Permission denied")
         if isinstance(e, ValueError):
             raise ValueError("Invalid input")
         # Keep the original text: reva reports several conditions (notably a
