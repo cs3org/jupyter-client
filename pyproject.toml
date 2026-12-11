@@ -68,6 +68,7 @@ select = [
     "T10", # flake8-debugger
     "EXE", # flake8-executable
     "ISC", # flake8-implicit-str-concat
+    "PIE", # flake8-pie
 ]
 extend-ignore = [
     "E501", # line too long
