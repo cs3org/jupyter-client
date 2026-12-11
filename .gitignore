@@ -170,5 +170,5 @@ node_modules/
 lib/
 cs3_jupyter/labextension/
 
-# Test files
-fake-eos/
+# Local dev files
+jupyter_server_config.py
