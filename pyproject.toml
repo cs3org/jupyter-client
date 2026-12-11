@@ -65,6 +65,7 @@ select = [
     "COM", # flake8-commas
     "RUF", # ruff
     "C4",  # flake8-comprehensions
+    "T10", # flake8-debugger
 ]
 extend-ignore = [
     "E501", # line too long
