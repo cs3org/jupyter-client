@@ -71,7 +71,7 @@ class CS3Mixin(CS3VirtualFileSystem, CS3Groups, CS3Users, CS3Spaces, CS3Sharing,
     tus_enabled = Bool(default_value=False, config=True, help="Enable TUS protocol")
     ssl_enabled = Bool(default_value=False, config=True, help="Enable SSL connection")
     token_path = Unicode(
-        default_value="/tmp/cernbox_oauth.token",
+        default_value="/tmp/cernbox_oauth.token",  # noqa: S108
         config=True,
         help="Path to OAuth token file",
     )
