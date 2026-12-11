@@ -313,7 +313,7 @@ class CS3FileManagerMixin(CS3Mixin, LoggingConfigurable):
 
     # Replaced with CS3 functionality
     async def _read_notebook(
-        self, os_path, as_version=4, capture_validation_error=None, raw: bool = False
+        self, os_path, as_version=4, capture_validation_error=None, raw: bool = False,
     ):
         """Read a notebook from an os path."""
         answer = await self._read_file(os_path, "text", raw=raw)
@@ -321,7 +321,7 @@ class CS3FileManagerMixin(CS3Mixin, LoggingConfigurable):
         nb = nbformat.reads(
             answer[0],
             as_version=as_version,
-            capture_validation_error=capture_validation_error
+            capture_validation_error=capture_validation_error,
         )
         return (nb, answer[2]) if raw else nb
 
@@ -355,7 +355,7 @@ class CS3FileManagerMixin(CS3Mixin, LoggingConfigurable):
 
     # replaced with CS3 functionality
     async def _read_file(  # type: ignore[override]
-        self, os_path: str, format: str | None, raw: bool = False
+        self, os_path: str, format: str | None, raw: bool = False,
     ) -> tuple[str | bytes, str] | tuple[str | bytes, str, bytes]:
         """Read a non-notebook file.
 

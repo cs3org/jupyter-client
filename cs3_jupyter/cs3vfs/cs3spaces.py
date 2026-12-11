@@ -21,7 +21,7 @@ class CS3Spaces:
             resource = resource_from_path(path)
             result = self.client.file.get_quota(
                 self.auth.get_token(),
-                resource
+                resource,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
@@ -35,7 +35,7 @@ class CS3Spaces:
         try:
             result = self.client.space.list_storage_spaces(
                 self.auth.get_token(),
-                [filter]
+                [filter],
             )
             return result if result is not None else []
         except Exception as e:

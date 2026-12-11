@@ -159,7 +159,7 @@ class CS3VirtualFileSystem:
         try:
             result = self.client.file.list_dir(
                 self.auth.get_token(),
-                resource
+                resource,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
@@ -181,7 +181,7 @@ class CS3VirtualFileSystem:
             resource = resource_from_path(path)
             self.client.file.make_dir(
                 self.auth.get_token(),
-                resource
+                resource,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
@@ -218,7 +218,7 @@ class CS3VirtualFileSystem:
             resource = resource_from_path(path)
             self.client.file.touch_file(
                 self.auth.get_token(),
-                resource
+                resource,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
@@ -239,7 +239,7 @@ class CS3VirtualFileSystem:
                 self.auth.get_token(),
                 src_resource,
                 dst_resource,
-                lock_id=self.lock_value
+                lock_id=self.lock_value,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
@@ -285,7 +285,7 @@ class CS3VirtualFileSystem:
             resource = resource_from_path(path)
             result = self.client.file.read_file(
                 self.auth.get_token(),
-                resource
+                resource,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
@@ -330,7 +330,7 @@ class CS3VirtualFileSystem:
                 bcontent,
                 len(bcontent),
                 self.lock_holder,
-                self.lock_value
+                self.lock_value,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
@@ -346,7 +346,7 @@ class CS3VirtualFileSystem:
             try:
                 result = self.client.file.stat(
                     self.auth.get_token(),
-                    resource
+                    resource,
                 )
             except Exception as e:
                 self.status_handler.handle_errors(e)
@@ -399,7 +399,7 @@ class CS3VirtualFileSystem:
             # Get the content generator
             content_generator = self.client.file.read_file(
                 self.auth.get_token(),
-                src_resource
+                src_resource,
             )
 
             # Stream write
@@ -417,7 +417,7 @@ class CS3VirtualFileSystem:
                 self.auth.get_token(),
                 resource,
                 content_generator,  # Pass generator directly
-                size
+                size,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)

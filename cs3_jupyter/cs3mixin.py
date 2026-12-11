@@ -78,30 +78,30 @@ class CS3Mixin(CS3VirtualFileSystem, CS3Groups, CS3Users, CS3Spaces, CS3Sharing,
     lock_expiration = Int(
         default_value=300,
         config=True,
-        help="Lock expiration time in seconds"
+        help="Lock expiration time in seconds",
     )
     lock_app_name = Unicode(
         default_value="jupyter-rtc",
         config=True,
-        help="String to use for application-level locking (EOS lowercases app names, keep it lowercase)"
+        help="String to use for application-level locking (EOS lowercases app names, keep it lowercase)",
     )
     lock_holder_suffix_client_id = Bool(
         default_value=True,
         config=True,
         help="Append '-<client_id>' to lock_app_name to make the lock holder per-user. "
-             "Set to False on all servers to share one holder, letting them collaborate on locked files."
+             "Set to False on all servers to share one holder, letting them collaborate on locked files.",
     )
     lock_value = Unicode(
         default_value="jupyter_rtc_lock",
         config=True,
-        help="Value to use for application-level locking"
+        help="Value to use for application-level locking",
     )
     root_path = Unicode(default_value="", config=True, help="CS3 root path for the user")
     auth_login_type = Unicode(
-        default_value="bearer", config=True, help="Authentication login type"
+        default_value="bearer", config=True, help="Authentication login type",
     )
     authtokenvalidity = Int(
-        default_value=3600, config=True, help="Authentication token validity in seconds"
+        default_value=3600, config=True, help="Authentication token validity in seconds",
     )
     lock_not_impl = Bool(default_value=False, config=True, help="Lock not implemented flag")
     lock_by_setting_attr = Bool(default_value=False, config=True, help="Fall back to advisory xattr locks when the storage does not implement locking")

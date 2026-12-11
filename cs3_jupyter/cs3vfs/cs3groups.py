@@ -31,7 +31,7 @@ class CS3Groups:
         try:
             result = self.client.group.find_groups(
                 self.auth.get_token(),
-                filters
+                filters,
             )
             return result if result is not None else []
         except Exception as e:
@@ -46,7 +46,7 @@ class CS3Groups:
             result = self.client.group.get_group(
                 self.auth.get_token(),
                 opaque_id,
-                idp
+                idp,
             )
             return result if result is not None else {}
         except Exception as e:

@@ -125,7 +125,7 @@ class UpstreamFileManager(AsyncFileContentsManager, FileContentsManager):
             if type == "directory":
                 raise web.HTTPError(400, f"{path} is not a directory", reason="bad type")
             model = await self._file_model(
-                path, content=content, format=format, require_hash=require_hash
+                path, content=content, format=format, require_hash=require_hash,
             )
         self.emit(data={"action": "get", "path": path})
         return model
@@ -168,7 +168,7 @@ class UpstreamFileManager(AsyncFileContentsManager, FileContentsManager):
         ## new_os_path is an OS path - see _save_directory, self.exists() would
         ## re-prefix it and silently never fire, pushing the clash to the storage.
         if await run_sync(self.vfs_exists, new_os_path) and not naive_same_file(
-            old_os_path, new_os_path
+            old_os_path, new_os_path,
         ):
             raise web.HTTPError(409, f"File already exists: {new_path}")
 
@@ -191,7 +191,7 @@ class UpstreamFileManager(AsyncFileContentsManager, FileContentsManager):
             raise web.HTTPError(500, f"Unknown error renaming file: {old_path} {e}") from e
 
     async def _copy_dir(
-        self, from_path: str, to_path_original: str, to_name: str, to_path: str
+        self, from_path: str, to_path_original: str, to_name: str, to_path: str,
     ) -> dict[str, t.Any]:
         """
         handles copying directories

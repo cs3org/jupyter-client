@@ -62,6 +62,7 @@ select = [
     "N",   # pep8-naming
     "UP",  # pyupgrade
     "S",   # flake8-bandit
+    "COM", # flake8-commas
 ]
 extend-ignore = [
     "E501", # line too long

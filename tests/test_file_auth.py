@@ -22,7 +22,7 @@ def get_sub_from_jwt(token: str):
 class DummyGateway:
     def Authenticate(self, req):  # noqa: N802
         return SimpleNamespace(
-            status=SimpleNamespace(code=CODE_OK), token=dummy_jwt(sub=req.client_secret)
+            status=SimpleNamespace(code=CODE_OK), token=dummy_jwt(sub=req.client_secret),
         )
 
 
@@ -33,7 +33,7 @@ def auth(tmp_path):
         _gateway=gateway,
         _log=logging.getLogger("test"),
         _config=SimpleNamespace(
-            auth_client_secret=None, auth_client_id="user", auth_login_type="bearer"
+            auth_client_secret=None, auth_client_id="user", auth_login_type="bearer",
         ),
     )
     return FileAuth(client, str(tmp_path / "oauth.token"))

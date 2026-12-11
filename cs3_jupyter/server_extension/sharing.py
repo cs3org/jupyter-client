@@ -139,7 +139,7 @@ class LinkHandler(_CS3HandlerBase):
                 description=description,
                 internal=internal,
                 notify_uploads=notify_uploads,
-                notify_uploads_extra_recipients=notify_uploads_extra_recipients
+                notify_uploads_extra_recipients=notify_uploads_extra_recipients,
             )
         except Exception as e:
             http_code = ErrorToHttpCode().map_exception_to_http_code(e)
@@ -192,7 +192,7 @@ class LinkHandler(_CS3HandlerBase):
                 description=description,
                 notify_uploads=notify_uploads,
                 display_name=display_name,
-                notify_uploads_extra_recipients=notify_uploads_extra_recipients
+                notify_uploads_extra_recipients=notify_uploads_extra_recipients,
             )
         except Exception as e:
             http_code = ErrorToHttpCode().map_exception_to_http_code(e)

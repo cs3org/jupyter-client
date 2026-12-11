@@ -21,7 +21,7 @@ class CS3FileVersions:
             resource = resource_from_path(path)
             result = self.client.checkpoint.list_file_versions(
                 self.auth.get_token(),
-                resource
+                resource,
             )
             return result if result is not None else []
         except Exception as e:
@@ -35,7 +35,7 @@ class CS3FileVersions:
             self.client.checkpoint.restore_file_version(
                 self.auth.get_token(),
                 resource,
-                key
+                key,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
