@@ -20,7 +20,7 @@ def get_sub_from_jwt(token: str):
 
 
 class DummyGateway:
-    def Authenticate(self, req):
+    def Authenticate(self, req):  # noqa: N802
         return SimpleNamespace(
             status=SimpleNamespace(code=CODE_OK), token=dummy_jwt(sub=req.client_secret)
         )
