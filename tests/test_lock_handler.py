@@ -47,7 +47,7 @@ def jp_server_config(patch_cs3):
         "ServerApp": {
             "contents_manager_class": FakeLockCM,
             "jpserver_extensions": {"cs3_jupyter.server_extension": True},
-        }
+        },
     }
 
 

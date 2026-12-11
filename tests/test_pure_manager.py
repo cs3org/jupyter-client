@@ -47,7 +47,7 @@ def strict_manager(manager, patch_cs3):
 
 def test_save_new_file_creates_and_locks(manager, patch_cs3):
     result = asyncio.run(
-        manager.save({"type": "file", "content": "hello", "format": "text"}, "f.txt")
+        manager.save({"type": "file", "content": "hello", "format": "text"}, "f.txt"),
     )
     assert patch_cs3.files[f"{ROOT}/f.txt"] == b"hello"
     assert patch_cs3.locks[f"{ROOT}/f.txt"]["app_name"] == manager.lock_holder
@@ -64,7 +64,7 @@ def test_save_foreign_locked_rejected(manager, patch_cs3):
     patch_cs3.put(f"{ROOT}/f.txt", b"theirs", lock={"app_name": "collabora", "lock_id": "x"})
     with pytest.raises(HTTPError) as exc:
         asyncio.run(
-            manager.save({"type": "file", "content": "mine", "format": "text"}, "f.txt")
+            manager.save({"type": "file", "content": "mine", "format": "text"}, "f.txt"),
         )
     assert exc.value.status_code == 423
     assert patch_cs3.files[f"{ROOT}/f.txt"] == b"theirs"

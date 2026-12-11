@@ -33,7 +33,7 @@ def retry_on_auth_failure(func: Callable[P, R]) -> Callable[P, R]:
                 return await func(self, *args, **kwargs)
             except PermissionError as e:
                 self.log.error(
-                    f"cs3mixin: {func.__name__.upper()} AUTH ERROR - {e}, reading token and retrying..."
+                    f"cs3mixin: {func.__name__.upper()} AUTH ERROR - {e}, reading token and retrying...",
                 )
                 self._refresh_auth()
                 return await func(self, *args, **kwargs)
@@ -46,7 +46,7 @@ def retry_on_auth_failure(func: Callable[P, R]) -> Callable[P, R]:
             return func(self, *args, **kwargs)
         except PermissionError as e:
             self.log.error(
-                f"cs3mixin: {func.__name__.upper()} AUTH ERROR - {e}, reading token and retrying..."
+                f"cs3mixin: {func.__name__.upper()} AUTH ERROR - {e}, reading token and retrying...",
             )
             self._refresh_auth()
             return func(self, *args, **kwargs)

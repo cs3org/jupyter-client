@@ -107,7 +107,7 @@ class CS3Lock:
                 self.auth.get_token(),
                 resource,
                 app_name,
-                lock_id
+                lock_id,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
@@ -119,7 +119,7 @@ class CS3Lock:
             resource = resource_from_path(path)
             return self.client.file.get_lock(
                 self.auth.get_token(),
-                resource
+                resource,
             )
         # GetLock returns NotFound if there's no lock (or no file).
         except NotFoundException:
@@ -139,7 +139,7 @@ class CS3Lock:
                 resource,
                 app_name,
                 lock_id,
-                existing_lock_id
+                existing_lock_id,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)

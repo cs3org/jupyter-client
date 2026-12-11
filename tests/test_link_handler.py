@@ -27,7 +27,7 @@ def sharing(jp_serverapp):
 
 async def create_link(jp_fetch):
     r = await jp_fetch(
-        "cs3", "shares", "link", method="POST", body=json.dumps({"role": "VIEWER"}), params={"path": "f.txt"}
+        "cs3", "shares", "link", method="POST", body=json.dumps({"role": "VIEWER"}), params={"path": "f.txt"},
     )
     return json.loads(r.body)
 
@@ -47,7 +47,7 @@ async def test_link_without_url(jp_fetch, sharing):
 
 async def test_listed_links_have_url(jp_fetch, sharing):
     link = PublicShareResourceInfo(
-        public_share=PublicShare(token="abc", url=URL), resource_info=ResourceInfo(path="/eos/user/f.txt")
+        public_share=PublicShare(token="abc", url=URL), resource_info=ResourceInfo(path="/eos/user/f.txt"),
     )
     sharing.list_existing_shares_by_resource = lambda path: ([], None)
     sharing.list_existing_public_shares_by_resource = lambda path: ([link], None)

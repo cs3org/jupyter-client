@@ -32,7 +32,7 @@ class CS3Users:
         try:
             result = self.client.user.find_users(
                 self.auth.get_token(),
-                filters
+                filters,
             )
             return result if result is not None else []
         except Exception as e:

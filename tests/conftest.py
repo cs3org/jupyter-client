@@ -86,7 +86,7 @@ class FakeCS3:
             return NotFoundException("not found")
         return UnknownException(
             f'Unknown Error: operation="{operation}" status_code="15" '
-            f'message="error {operation}: path not resolvable"'
+            f'message="error {operation}: path not resolvable"',
         )
 
     def _check_write(self, path, app_name):

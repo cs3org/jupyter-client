@@ -116,7 +116,7 @@ class CS3FileCheckpoints(CS3FileManagerMixin,AsyncCheckpoints):
         ts = datetime.datetime.fromtimestamp(mtime)
         return dict(
                 id = "0_0",
-                last_modified = ts.strftime('%Y-%m-%dT%H:%M:%S')
+                last_modified = ts.strftime('%Y-%m-%dT%H:%M:%S'),
             )
 
     # Error Handling

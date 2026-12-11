@@ -422,7 +422,7 @@ class CS3HybridFileManager(CS3HybridFileManagerMixin):
             if type == "directory":
                 raise web.HTTPError(400, f"{path} is not a directory", reason="bad type")
             model = self._file_model(
-                path, content=content, format=format, require_hash=require_hash
+                path, content=content, format=format, require_hash=require_hash,
             )
         self.emit(data={"action": "get", "path": path})
         return model
@@ -671,7 +671,7 @@ class CS3HybridFileManager(CS3HybridFileManagerMixin):
                 to_dir, _ = to_path.rsplit("/", 1)
                 if not self.dir_exists(to_dir):
                     raise web.HTTPError(
-                        404, f"No such parent directory: {to_dir} to copy file in"
+                        404, f"No such parent directory: {to_dir} to copy file in",
                     )
         else:
             raise web.HTTPError(404, f"No such directory: {to_path}")

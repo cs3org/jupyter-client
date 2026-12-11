@@ -21,7 +21,7 @@ class CS3Sharing:
             # We need the resource info for creating the share
             resource_info = self.client.file.stat(
                 self.auth.get_token(),
-                resource
+                resource,
             )
             if resource_info is None:
                 raise web.HTTPError(404, f"Resource not found: {path}")
@@ -31,7 +31,7 @@ class CS3Sharing:
                 opaque_id,
                 idp,
                 role,
-                grantee_type
+                grantee_type,
             )
             return share
         except Exception as e:
@@ -49,7 +49,7 @@ class CS3Sharing:
             filter = self.client.share.create_share_filter(filter_type="TYPE_RESOURCE_ID", resource_id=resource_info.id)
             result = self.client.share.list_existing_shares(
                 self.auth.get_token(),
-                filter_list=[filter]
+                filter_list=[filter],
             )
             return result if result is not None else []
         except Exception as e:
@@ -63,7 +63,7 @@ class CS3Sharing:
         try:
             result = self.client.share.list_existing_shares(
                 self.auth.get_token(),
-                [filter]
+                [filter],
             )
             return result if result is not None else []
         except Exception as e:
@@ -75,7 +75,7 @@ class CS3Sharing:
         try:
             self.client.share.remove_share(
                 self.auth.get_token(),
-                opaque_id=share_id
+                opaque_id=share_id,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
@@ -99,7 +99,7 @@ class CS3Sharing:
         """List existing received shares."""
         try:
             result = self.client.share.list_received_existing_shares(
-                self.auth.get_token()
+                self.auth.get_token(),
             )
             return result if result is not None else []
         except Exception as e:
@@ -116,7 +116,7 @@ class CS3Sharing:
             self.client.share.update_received_share(
                 self.auth.get_token(),
                 share_id,
-                state
+                state,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
@@ -130,7 +130,7 @@ class CS3Sharing:
             resource = resource_from_path(path)
             resource_info = self.client.file.stat(
                 self.auth.get_token(),
-                resource
+                resource,
             )
             if resource_info is None:
                 raise web.HTTPError(404, f"Resource not found: {path}")
@@ -143,7 +143,7 @@ class CS3Sharing:
                 description=description,
                 internal=internal,
                 notify_uploads=notify_uploads,
-                notify_uploads_extra_recipients=notify_uploads_extra_recipients
+                notify_uploads_extra_recipients=notify_uploads_extra_recipients,
             )
             return share
         except Exception as e:
@@ -156,7 +156,7 @@ class CS3Sharing:
         try:
             result = self.client.share.list_existing_public_shares(
                 self.auth.get_token(),
-                [filter]
+                [filter],
             )
             return result if result is not None else []
         except Exception as e:
@@ -171,7 +171,7 @@ class CS3Sharing:
             filter = self.client.share.create_public_share_filter(filter_type="TYPE_RESOURCE_ID", resource_id=resource_info.id)
             result = self.client.share.list_existing_public_shares(
                 self.auth.get_token(),
-                filter_list=[filter]
+                filter_list=[filter],
             )
             return result if result is not None else []
         except Exception as e:
@@ -193,7 +193,7 @@ class CS3Sharing:
                 description=description,
                 notify_uploads=notify_uploads,
                 display_name=display_name,
-                notify_uploads_extra_recipients=notify_uploads_extra_recipients
+                notify_uploads_extra_recipients=notify_uploads_extra_recipients,
             )
         except Exception as e:
             self.log.error("Error updating public share:", e)
@@ -206,7 +206,7 @@ class CS3Sharing:
         try:
             self.client.share.remove_public_share(
                 self.auth.get_token(),
-                opaque_id=share_id
+                opaque_id=share_id,
             )
         except Exception as e:
             self.status_handler.handle_errors(e)
