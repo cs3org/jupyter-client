@@ -92,7 +92,8 @@ def test_rename_of_own_locked_file_carries_lock(manager, patch_cs3, fuse_dir):
     old, new = f"{fuse_dir}/a.txt", f"{fuse_dir}/b.txt"
     patch_cs3.put(old, b"x", lock={"app_name": manager.lock_holder, "lock_id": manager.lock_value})
     manager.rename_file("a.txt", "b.txt")
-    assert new in patch_cs3.files and old not in patch_cs3.files
+    assert new in patch_cs3.files
+    assert old not in patch_cs3.files
     assert patch_cs3.locks[new]["app_name"] == manager.lock_holder
 
 
