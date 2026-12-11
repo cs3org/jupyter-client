@@ -5,7 +5,6 @@ Authors: Rasmus Oscar Welander.
 Emails: rasmus.oscar.welander@cern.ch.
 """
 
-from typing import List, Optional
 from tornado import web
 from .utils import resource_from_path, retry_on_auth_failure
 
@@ -25,7 +24,7 @@ class CS3Sharing:
                 resource
             )
             if resource_info is None:
-                raise web.HTTPError(404, "Resource not found: %s" % path)
+                raise web.HTTPError(404, f"Resource not found: {path}")
             share = self.client.share.create_share(
                 self.auth.get_token(),
                 resource_info,
@@ -41,7 +40,7 @@ class CS3Sharing:
     # This is when we want to list shares for a specific resource, such as
     # who we have shared a specific file with.
     @retry_on_auth_failure
-    def list_existing_shares_by_resource(self, path) -> List[dict]:
+    def list_existing_shares_by_resource(self, path) -> list[dict]:
         """List existing shares for a given resource."""
         resource = resource_from_path(path)
         # We need to use the resource ID filter to get shares for a specific resource the path is not enough.
@@ -58,7 +57,7 @@ class CS3Sharing:
 
     @retry_on_auth_failure
     # This is when we want to list "shared by me" shares
-    def list_existing_shares_by_creator(self, creator_idp: str, creator_opaque_id: str) -> List[dict]:
+    def list_existing_shares_by_creator(self, creator_idp: str, creator_opaque_id: str) -> list[dict]:
         """List existing shares created by a user."""
         filter = self.client.share.create_share_filter(filter_type="TYPE_CREATOR", creator_opaque_id=creator_opaque_id, creator_idp=creator_idp)
         try:
@@ -96,7 +95,7 @@ class CS3Sharing:
         return share
 
     @retry_on_auth_failure
-    def list_received_existing_shares(self) -> List[dict]:
+    def list_received_existing_shares(self) -> list[dict]:
         """List existing received shares."""
         try:
             result = self.client.share.list_received_existing_shares(
@@ -125,7 +124,7 @@ class CS3Sharing:
     @retry_on_auth_failure
     def create_public_share(self, path: str, role: str, password: str = None, expiration: str = None,
                             description: str = None, internal: bool = False, notify_uploads: bool = False,
-                            notify_uploads_extra_recipients: Optional[list] = None) -> dict:
+                            notify_uploads_extra_recipients: list | None = None) -> dict:
         """Create a public share for a given resource."""
         try:
             resource = resource_from_path(path)
@@ -134,7 +133,7 @@ class CS3Sharing:
                 resource
             )
             if resource_info is None:
-                raise web.HTTPError(404, "Resource not found: %s" % path)
+                raise web.HTTPError(404, f"Resource not found: {path}")
             share = self.client.share.create_public_share(
                 self.auth.get_token(),
                 resource_info,
@@ -151,7 +150,7 @@ class CS3Sharing:
             self.status_handler.handle_errors(e)
 
     @retry_on_auth_failure
-    def list_existing_public_shares_by_creator(self, creator_idp: str, creator_opaque_id: str) -> List[dict]:
+    def list_existing_public_shares_by_creator(self, creator_idp: str, creator_opaque_id: str) -> list[dict]:
         """List existing public shares by creator."""
         filter = self.client.share.create_public_share_filter(filter_type="TYPE_CREATOR", creator_idp=creator_idp, creator_opaque_id=creator_opaque_id)
         try:
@@ -164,7 +163,7 @@ class CS3Sharing:
             self.status_handler.handle_errors(e)
 
     @retry_on_auth_failure
-    def list_existing_public_shares_by_resource(self, path: str) -> List[dict]:
+    def list_existing_public_shares_by_resource(self, path: str) -> list[dict]:
         """List existing public shares for a given resource."""
         resource = resource_from_path(path)
         try:
@@ -181,7 +180,7 @@ class CS3Sharing:
     @retry_on_auth_failure
     def update_public_share(self, share_id: str, type: str,role: str = None, password: str = None,
                             expiration: str = None, description: str = None,
-                            notify_uploads: bool = None, display_name: str = None,  notify_uploads_extra_recipients: Optional[list] = None) -> None:
+                            notify_uploads: bool = None, display_name: str = None,  notify_uploads_extra_recipients: list | None = None) -> None:
         """Update a public share by its ID."""
         try:
             share = self.client.share.update_public_share(

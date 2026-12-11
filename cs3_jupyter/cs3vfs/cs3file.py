@@ -8,7 +8,7 @@ Emails: rasmus.oscar.welander@cern.ch.
 from __future__ import annotations
 
 import base64
-from typing import Optional, Union, TYPE_CHECKING
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .cs3vfs import CS3VirtualFileSystem
 
@@ -16,12 +16,12 @@ if TYPE_CHECKING:
 class CS3File:
     """File-like object for CS3 storage with proper context manager support."""
 
-    def __init__(self, cs3_vfs: "CS3VirtualFileSystem", path: str, mode: str = 'r', encoding: Optional[str] = None) -> None:
+    def __init__(self, cs3_vfs: CS3VirtualFileSystem, path: str, mode: str = 'r', encoding: str | None = None) -> None:
         self.cs3_vfs = cs3_vfs
         self.path = path
         self.mode = mode
         self.encoding = encoding or 'utf-8'
-        self._content: Union[str, bytes, None] = None
+        self._content: str | bytes | None = None
         self._position = 0
         self._closed = False
         self._modified = False
@@ -48,7 +48,7 @@ class CS3File:
                 raise
             self._content = b'' if 'b' in self.mode else ''
 
-    def read(self, size: int = -1) -> Union[str, bytes]:
+    def read(self, size: int = -1) -> str | bytes:
         """Read from file."""
         if self._closed:
             raise ValueError("I/O operation on closed file")
@@ -62,7 +62,7 @@ class CS3File:
 
         return result
 
-    def write(self, data: Union[str, bytes]) -> int:
+    def write(self, data: str | bytes) -> int:
         """Write to file."""
         if self._closed:
             raise ValueError("I/O operation on closed file")
@@ -105,7 +105,7 @@ class CS3File:
             self.flush()
             self._closed = True
 
-    def __enter__(self) -> 'CS3File':
+    def __enter__(self) -> CS3File:
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb) -> None:

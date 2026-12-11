@@ -36,7 +36,7 @@ def _info(path, entry):
     )
 
 
-class FakeCS3(object):
+class FakeCS3:
     """Stands in for cs3client's `client.file`.
 
     Lock semantics mirror reva's EOS driver: writes are gated on the lock

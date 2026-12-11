@@ -12,7 +12,8 @@ import cs3.storage.provider.v1beta1.resources_pb2 as cs3spr
 
 import inspect
 from functools import wraps
-from typing import  Callable, ParamSpec, TypeVar, cast
+from typing import  ParamSpec, TypeVar, cast
+from collections.abc import Callable
 
 P = ParamSpec("P")
 R = TypeVar("R")

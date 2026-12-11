@@ -126,7 +126,7 @@ class CS3FileContentsManager(CS3FileManagerMixin):
         if not self.allow_hidden and is_hidden(os_path, self.root_dir):
             raise web.HTTPError(400, f"Cannot delete file or directory {os_path!r}")
         if not await self.exists(path):
-            raise web.HTTPError(404, "File or directory does not exist: %s" % os_path)
+            raise web.HTTPError(404, f"File or directory does not exist: {os_path}")
         if self.is_dir(os_path):
             self.log.debug("Removing directory %s", os_path)
             with self.perm_to_403():
@@ -150,7 +150,7 @@ class CS3FileContentsManager(CS3FileManagerMixin):
         """
         os_path = self._get_os_path(path)
 
-        four_o_four = "directory does not exist: %r" % path
+        four_o_four = f"directory does not exist: {path!r}"
         ## Replaced os.path.isdir
         if not self.is_dir(os_path):
             raise web.HTTPError(404, four_o_four)
@@ -261,9 +261,9 @@ class CS3FileContentsManager(CS3FileManagerMixin):
                 if "/" in to_path:
                     to_dir, to_name = to_path.rsplit("/", 1)
                     if not await self.dir_exists(to_dir):
-                        raise HTTPError(404, "No such parent directory: %s to copy file in" % to_dir)
+                        raise HTTPError(404, f"No such parent directory: {to_dir} to copy file in")
             else:
-                raise HTTPError(404, "No such directory: %s" % to_path)
+                raise HTTPError(404, f"No such directory: {to_path}")
 
             src_os_path = self._get_os_path(path)
             dest_os_path = self._get_os_path(to_path)
@@ -349,7 +349,7 @@ class CS3HybridFileManager(CS3HybridFileManagerMixin):
         ## replaced os.lstat with FUSE-first/CS3-fallback stat
         info = self.hybrid_lstat(os_path)
 
-        four_o_four = "file or directory does not exist: %r" % path
+        four_o_four = f"file or directory does not exist: {path!r}"
 
         if not self.allow_hidden and is_hidden(os_path, self.root_dir):
             self.log.info("Refusing to serve hidden file or directory %r, via 404 Error", os_path)
@@ -398,7 +398,7 @@ class CS3HybridFileManager(CS3HybridFileManagerMixin):
         """Takes a path for an entity and returns its model"""
         path = path.strip("/")
         os_path = self._get_os_path(path)
-        four_o_four = "file or directory does not exist: %r" % path
+        four_o_four = f"file or directory does not exist: {path!r}"
 
         if not self.exists(path):
             raise web.HTTPError(404, four_o_four)
@@ -420,7 +420,7 @@ class CS3HybridFileManager(CS3HybridFileManagerMixin):
             model = self._notebook_model(path, content=content, require_hash=require_hash)
         else:
             if type == "directory":
-                raise web.HTTPError(400, "%s is not a directory" % path, reason="bad type")
+                raise web.HTTPError(400, f"{path} is not a directory", reason="bad type")
             model = self._file_model(
                 path, content=content, format=format, require_hash=require_hash
             )
@@ -439,7 +439,7 @@ class CS3HybridFileManager(CS3HybridFileManagerMixin):
         """
         os_path = self._get_os_path(path)
         if not self.hybrid_isdir(os_path):
-            raise web.HTTPError(404, "directory does not exist: %r" % path)
+            raise web.HTTPError(404, f"directory does not exist: {path!r}")
 
         if os.path.isdir(os_path) and not self.mount_lags_in(os_path):
             return super()._dir_model(path, content=content)
@@ -473,13 +473,13 @@ class CS3HybridFileManager(CS3HybridFileManagerMixin):
     def _save_directory(self, os_path, model, path=""):
         """create a directory"""
         if not self.allow_hidden and is_hidden(os_path, self.root_dir):
-            raise web.HTTPError(400, "Cannot create directory %r" % os_path)
+            raise web.HTTPError(400, f"Cannot create directory {os_path!r}")
         if not self.hybrid_exists(os_path):
             with self.perm_to_403():
                 ## replaced os.mkdir with CS3 mkdir
                 self.mkdir(os_path)
         elif not self.hybrid_isdir(os_path):
-            raise web.HTTPError(400, "Not a directory: %s" % (os_path))
+            raise web.HTTPError(400, f"Not a directory: {os_path}")
         else:
             self.log.debug("Directory %r already exists", os_path)
 
@@ -519,7 +519,7 @@ class CS3HybridFileManager(CS3HybridFileManagerMixin):
             elif model["type"] == "directory":
                 self._save_directory(os_path, model, path)
             else:
-                raise web.HTTPError(400, "Unhandled contents type: %s" % model["type"])
+                raise web.HTTPError(400, "Unhandled contents type: {}".format(model["type"]))
         except web.HTTPError:
             raise
         except Exception as e:
@@ -556,7 +556,7 @@ class CS3HybridFileManager(CS3HybridFileManagerMixin):
 
         ## replaced os.path.exists and samefile
         if self.hybrid_exists(new_os_path) and not naive_same_file(old_os_path, new_os_path):
-            raise web.HTTPError(409, "File already exists: %s" % new_path)
+            raise web.HTTPError(409, f"File already exists: {new_path}")
 
         is_dir = self.hybrid_isdir(old_os_path)
 
@@ -596,7 +596,7 @@ class CS3HybridFileManager(CS3HybridFileManagerMixin):
         if not self.allow_hidden and is_hidden(os_path, self.root_dir):
             raise web.HTTPError(400, f"Cannot delete file or directory {os_path!r}")
         if not self.hybrid_exists(os_path):
-            raise web.HTTPError(404, "file or directory does not exist: %r" % path)
+            raise web.HTTPError(404, f"file or directory does not exist: {path!r}")
 
         if self.hybrid_isdir(os_path):
             self.log.debug("Removing directory %s", os_path)
@@ -671,10 +671,10 @@ class CS3HybridFileManager(CS3HybridFileManagerMixin):
                 to_dir, _ = to_path.rsplit("/", 1)
                 if not self.dir_exists(to_dir):
                     raise web.HTTPError(
-                        404, "No such parent directory: %s to copy file in" % to_dir
+                        404, f"No such parent directory: {to_dir} to copy file in"
                     )
         else:
-            raise web.HTTPError(404, "No such directory: %s" % to_path)
+            raise web.HTTPError(404, f"No such directory: {to_path}")
 
         src_os_path = self._get_os_path(path)
         dest_os_path = self._get_os_path(to_path)

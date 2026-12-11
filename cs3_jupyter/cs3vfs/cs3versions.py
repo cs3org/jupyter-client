@@ -7,7 +7,7 @@ Emails: rasmus.oscar.welander@cern.ch.
 """
 
 from .utils import resource_from_path, retry_on_auth_failure
-from typing import Generator
+from collections.abc import Generator
 
 class CS3FileVersions:
     """
