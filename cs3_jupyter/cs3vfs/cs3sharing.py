@@ -107,10 +107,7 @@ class CS3Sharing:
     @retry_on_auth_failure
     def update_received_share(self, share_id: str, hidden: bool) -> None:
         """Update a received shares state by using its unique ID."""
-        if not hidden:
-            state = "SHARE_STATE_ACCEPTED"
-        else:
-            state = "SHARE_STATE_REJECTED"
+        state = "SHARE_STATE_ACCEPTED" if not hidden else "SHARE_STATE_REJECTED"
         try:
             self.client.share.update_received_share(
                 self.auth.get_token(),

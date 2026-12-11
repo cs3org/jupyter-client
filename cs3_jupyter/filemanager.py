@@ -33,11 +33,7 @@ def is_file_hidden(os_path, stat_res=None):
     """Return whether a file is hidden based on its name."""
     p = Path(os_path)
 
-    for part in p.parts:
-        if part.startswith('.') and part not in ('.', '..'):
-            return True
-
-    return False
+    return any(part.startswith('.') and part not in ('.', '..') for part in p.parts)
 
 # replaces "import jupyter.core.paths is_hidden"
 def is_hidden(os_path, root_dir=None):

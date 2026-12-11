@@ -219,10 +219,10 @@ class CS3HybridFileManagerMixin(CS3Mixin, LoggingConfigurable):
         except Exception as e:
             raise HTTPError(400, f"Encoding error saving {os_path}: {e}") from e
 
-        with self.perm_to_403(os_path):
-            ## replaced builtin open with self.open (CS3)
-            with self.open(os_path, "ab") as f:
-                f.write(bcontent)
+        with (self.perm_to_403(os_path),
+              ## replaced builtin open with self.open (CS3)
+              self.open(os_path, "ab") as f):
+            f.write(bcontent)
 
 
 
