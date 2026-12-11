@@ -67,6 +67,7 @@ select = [
     "C4",  # flake8-comprehensions
     "T10", # flake8-debugger
     "EXE", # flake8-executable
+    "ISC", # flake8-implicit-str-concat
 ]
 extend-ignore = [
     "E501", # line too long
