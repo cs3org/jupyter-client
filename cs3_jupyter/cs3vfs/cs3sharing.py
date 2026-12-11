@@ -81,7 +81,7 @@ class CS3Sharing:
             self.status_handler.handle_errors(e)
 
     @retry_on_auth_failure
-    def update_share(self, share_id: str, role: str = None, display_name: str = None) -> None:
+    def update_share(self, share_id: str, role: str | None = None, display_name: str | None = None) -> None:
         """Update a shares role/display name by using its unique ID."""
         try:
             share = self.client.share.update_share(
@@ -122,8 +122,8 @@ class CS3Sharing:
             self.status_handler.handle_errors(e)
 
     @retry_on_auth_failure
-    def create_public_share(self, path: str, role: str, password: str = None, expiration: str = None,
-                            description: str = None, internal: bool = False, notify_uploads: bool = False,
+    def create_public_share(self, path: str, role: str, password: str | None = None, expiration: str | None = None,
+                            description: str | None = None, internal: bool = False, notify_uploads: bool = False,
                             notify_uploads_extra_recipients: list | None = None) -> dict:
         """Create a public share for a given resource."""
         try:
@@ -178,9 +178,9 @@ class CS3Sharing:
             self.status_handler.handle_errors(e)
 
     @retry_on_auth_failure
-    def update_public_share(self, share_id: str, type: str,role: str = None, password: str = None,
-                            expiration: str = None, description: str = None,
-                            notify_uploads: bool = None, display_name: str = None,  notify_uploads_extra_recipients: list | None = None) -> None:
+    def update_public_share(self, share_id: str, type: str,role: str | None = None, password: str | None = None,
+                            expiration: str | None = None, description: str | None = None,
+                            notify_uploads: bool | None = None, display_name: str | None = None,  notify_uploads_extra_recipients: list | None = None) -> None:
         """Update a public share by its ID."""
         try:
             share = self.client.share.update_public_share(

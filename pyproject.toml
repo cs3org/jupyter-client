@@ -63,6 +63,7 @@ select = [
     "UP",  # pyupgrade
     "S",   # flake8-bandit
     "COM", # flake8-commas
+    "RUF", # ruff
 ]
 extend-ignore = [
     "E501", # line too long
