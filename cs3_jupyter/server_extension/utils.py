@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Any, Optional
+from typing import Any
 from google.protobuf.json_format import MessageToDict
 
 # Process-wide user info cache (per server process).
@@ -8,7 +8,7 @@ from google.protobuf.json_format import MessageToDict
 _user_info_cache: dict[tuple[str, str], dict[str, Any]] = {}
 
 
-def cache_get_user_info(cm, user_id: str, log=None) -> Optional[dict[str, Any]]:
+def cache_get_user_info(cm, user_id: str, log=None) -> dict[str, Any] | None:
     """Get user info from an in-memory process-wide cache."""
     key = (cm.user_idp, user_id)
 

@@ -18,7 +18,7 @@ from .utils import resource_from_path, retry_on_auth_failure, StatResult
 from cs3client.cs3resource import Resource
 from cs3client.exceptions import NotFoundException
 from contextlib import contextmanager
-from typing import Generator, List, Optional, Tuple, Union
+from collections.abc import Generator
 from tornado import web
 
 
@@ -93,7 +93,7 @@ class CS3VirtualFileSystem:
             self._pending_paths[path] = now
 
     @contextmanager
-    def cs3open(self, path: str, mode: str = 'r', encoding: Optional[str] = None, **kwargs) -> Generator['CS3File', None, None]:
+    def cs3open(self, path: str, mode: str = 'r', encoding: str | None = None, **kwargs) -> Generator['CS3File', None, None]:
         """Context manager for opening CS3 files."""
         cs3_file = CS3File(self, path, mode, encoding)
         cs3_file._init()
@@ -153,7 +153,7 @@ class CS3VirtualFileSystem:
         return path
 
     @retry_on_auth_failure
-    def list_dir(self, path: str) -> List[Tuple[str, 'StatResult']]:
+    def list_dir(self, path: str) -> list[tuple[str, 'StatResult']]:
         """List directory contents with stat information in one call."""
         resource = resource_from_path(path)
         try:
@@ -278,7 +278,7 @@ class CS3VirtualFileSystem:
             self.status_handler.handle_errors(e)
 
     @retry_on_auth_failure
-    def read_file(self, path: str, format: Optional[str] = None, raw: bool = False) -> Union[Tuple[Union[str, bytes], str], Tuple[Union[str, bytes], str, bytes]]:
+    def read_file(self, path: str, format: str | None = None, raw: bool = False) -> tuple[str | bytes, str] | tuple[str | bytes, str, bytes]:
         """Read a file with CS3."""
 
         try:
@@ -306,13 +306,13 @@ class CS3VirtualFileSystem:
                 return (text_content, "text", bcontent) if raw else (text_content, "text")
             except UnicodeError as e:
                 if format == "text":
-                    raise web.HTTPError(400, "Cannot decode file, file type may not be supported: %s" % path) from e
+                    raise web.HTTPError(400, f"Cannot decode file, file type may not be supported: {path}") from e
         # Fall back to base64
         b64_content = base64.encodebytes(bcontent).decode("ascii")
         return (b64_content, "base64", bcontent) if raw else (b64_content, "base64")
 
     @retry_on_auth_failure
-    def vfs_save_file(self, path: str, content: Union[str, bytes], format: str) -> None:
+    def vfs_save_file(self, path: str, content: str | bytes, format: str) -> None:
         """Save a file with CS3."""
         try:
             if format == "text":

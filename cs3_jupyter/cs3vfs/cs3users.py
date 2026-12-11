@@ -5,7 +5,6 @@ Authors: Rasmus Oscar Welander.
 Emails: rasmus.oscar.welander@cern.ch.
 """
 
-from typing import List
 
 
 from cs3client.user import User
@@ -17,7 +16,7 @@ class CS3Users:
     """
 
     @retry_on_auth_failure
-    def find_users(self, query: str, user_type: str) -> List[dict]:
+    def find_users(self, query: str, user_type: str) -> list[dict]:
         """Find users matching a query.
         :param query: The query string for TYPE_QUERY filter.
         :param user_type: The user type for TYPE_USER_TYPE filter. Supported types: USER_TYPE_PRIMARY,

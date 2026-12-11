@@ -11,7 +11,8 @@ import errno
 import os
 import time
 from contextlib import contextmanager
-from typing import Generator, TYPE_CHECKING
+from typing import TYPE_CHECKING
+from collections.abc import Generator
 import nbformat
 
 
@@ -51,7 +52,7 @@ class CS3HybridFileManagerMixin(CS3Mixin, LoggingConfigurable):
 
     # We have to overwrite atomic_writing to use our own open method.
     @contextmanager
-    def atomic_writing(self, path: str, *, text: bool = True, encoding: str = "utf-8", **kwargs) -> Generator['CS3File', None, None]:
+    def atomic_writing(self, path: str, *, text: bool = True, encoding: str = "utf-8", **kwargs) -> Generator[CS3File, None, None]:
         """Context manager for writing to CS3."""
         mode = "w" if text else "wb"
         with self.open(path, mode, encoding=encoding) as f:
@@ -168,7 +169,7 @@ class CS3HybridFileManagerMixin(CS3Mixin, LoggingConfigurable):
         """Read a non-notebook file."""
         ## replaced os.path.isfile
         if not self.hybrid_isfile(os_path):
-            raise HTTPError(400, "Cannot read non-file %s" % os_path)
+            raise HTTPError(400, f"Cannot read non-file {os_path}")
 
         with self.open(os_path, "rb") as f:
             bcontent = f.read()
@@ -190,7 +191,7 @@ class CS3HybridFileManagerMixin(CS3Mixin, LoggingConfigurable):
                 if format == "text":
                     raise HTTPError(
                         400,
-                        "%s is not UTF-8 encoded" % os_path,
+                        f"{os_path} is not UTF-8 encoded",
                         reason="bad format",
                     ) from e
         return (
@@ -256,7 +257,7 @@ class CS3FileManagerMixin(CS3Mixin, LoggingConfigurable):
                 if not os_path:
                     os_path = e.filename or "unknown file"
                 path = to_api_path(os_path, root=self.root_dir)  # type:ignore[attr-defined]
-                raise HTTPError(403, "Permission denied: %s" % path) from e
+                raise HTTPError(403, f"Permission denied: {path}") from e
             else:
                 raise
 
@@ -281,7 +282,7 @@ class CS3FileManagerMixin(CS3Mixin, LoggingConfigurable):
 
         root = self.abs_path(self.root_dir)  # type:ignore[attr-defined]
         if os.path.splitdrive(path)[0]:
-            raise HTTPError(404, "%s is not a relative API path" % path)
+            raise HTTPError(404, f"{path} is not a relative API path")
         os_path = to_os_path(ApiPath(path), root)
         try:
             self.lstat(os_path)
@@ -293,7 +294,7 @@ class CS3FileManagerMixin(CS3Mixin, LoggingConfigurable):
             raise HTTPError(404, f"{path} is not a valid path") from None
 
         if not (self.abs_path(os_path) + os.path.sep).startswith(root):
-            raise HTTPError(404, "%s is outside root contents directory" % path)
+            raise HTTPError(404, f"{path} is outside root contents directory")
         return os_path
 
     # Completely replaced with CS3 functionality (used to call shutil copy)

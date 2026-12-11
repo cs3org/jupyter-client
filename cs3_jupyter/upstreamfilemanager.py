@@ -35,7 +35,7 @@ class UpstreamFileManager(AsyncFileContentsManager, FileContentsManager):
         ## replaced os.lstat
         info = self.lstat(os_path)
 
-        four_o_four = "file or directory does not exist: %r" % path
+        four_o_four = f"file or directory does not exist: {path!r}"
 
         ## replaced is_hidden with implementation above class
         if not self.allow_hidden and is_hidden(os_path, self.root_dir):
@@ -107,7 +107,7 @@ class UpstreamFileManager(AsyncFileContentsManager, FileContentsManager):
         """
         ## self.exists is now async
         if not await self.exists(path):
-            raise web.HTTPError(404, "No such file or directory: %s" % path)
+            raise web.HTTPError(404, f"No such file or directory: {path}")
 
         os_path = self._get_os_path(path)
         ## replaced os.path.isdir
@@ -123,7 +123,7 @@ class UpstreamFileManager(AsyncFileContentsManager, FileContentsManager):
             model = await self._notebook_model(path, content=content, require_hash=require_hash)
         else:
             if type == "directory":
-                raise web.HTTPError(400, "%s is not a directory" % path, reason="bad type")
+                raise web.HTTPError(400, f"{path} is not a directory", reason="bad type")
             model = await self._file_model(
                 path, content=content, format=format, require_hash=require_hash
             )
@@ -134,7 +134,7 @@ class UpstreamFileManager(AsyncFileContentsManager, FileContentsManager):
         """create a directory"""
         ## replaced is_hidden with implementation above class
         if not self.allow_hidden and is_hidden(os_path, self.root_dir):
-            raise web.HTTPError(400, "Cannot create hidden directory %r" % os_path)
+            raise web.HTTPError(400, f"Cannot create hidden directory {os_path!r}")
         ## replaced os.path.exists (now async)
         ## os_path is already an OS path: self.exists() takes an API path and
         ## would re-prefix it with root_dir, so it can never match.
@@ -144,7 +144,7 @@ class UpstreamFileManager(AsyncFileContentsManager, FileContentsManager):
                 await run_sync(self.mkdir, os_path)
         ## replaced os.path.isdir
         elif not self.is_dir(os_path):
-            raise web.HTTPError(400, "Not a directory: %s" % (os_path))
+            raise web.HTTPError(400, f"Not a directory: {os_path}")
         else:
             self.log.debug("Directory %r already exists", os_path)
 
@@ -170,7 +170,7 @@ class UpstreamFileManager(AsyncFileContentsManager, FileContentsManager):
         if await run_sync(self.vfs_exists, new_os_path) and not naive_same_file(
             old_os_path, new_os_path
         ):
-            raise web.HTTPError(409, "File already exists: %s" % new_path)
+            raise web.HTTPError(409, f"File already exists: {new_path}")
 
         ## Pre-check so storages that don't enforce locks on rename still refuse.
         holder = await run_sync(self.foreign_lock_holder, old_os_path)

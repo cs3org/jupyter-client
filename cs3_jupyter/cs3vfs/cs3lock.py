@@ -1,5 +1,4 @@
 import asyncio
-from typing import Optional, Union
 import cs3.storage.provider.v1beta1.resources_pb2 as cs3spr
 from cs3client.exceptions import NotFoundException
 from tornado.web import HTTPError
@@ -83,7 +82,7 @@ class CS3Lock:
             # subsequent save fails cleanly with 423 if someone else won.
             self.log.warning(f"Could not lock newly created file {os_path}: {e}")
 
-    def foreign_lock_holder(self, path: str) -> Optional[str]:
+    def foreign_lock_holder(self, path: str) -> str | None:
         """Return the holder's app name if the path is locked by someone else, else None."""
         try:
             lock = self.get_lock(path)
@@ -100,7 +99,7 @@ class CS3Lock:
         return None
 
     @retry_on_auth_failure
-    def unlock(self, path: str, app_name: str, lock_id: Union[str, int]) -> None:
+    def unlock(self, path: str, app_name: str, lock_id: str | int) -> None:
         """Unlock a file."""
         try:
             resource = resource_from_path(path)
@@ -114,7 +113,7 @@ class CS3Lock:
             self.status_handler.handle_errors(e)
 
     @retry_on_auth_failure
-    def get_lock(self, path: str) -> Union[cs3spr.Lock, dict, None]:
+    def get_lock(self, path: str) -> cs3spr.Lock | dict | None:
         """Get locks for a file."""
         try:
             resource = resource_from_path(path)
@@ -131,7 +130,7 @@ class CS3Lock:
             self.status_handler.handle_errors(e)
 
     @retry_on_auth_failure
-    def refresh_lock(self, path: str, app_name: str, lock_id: Union[str, int], existing_lock_id: Union[str, int]) -> None:
+    def refresh_lock(self, path: str, app_name: str, lock_id: str | int, existing_lock_id: str | int) -> None:
         """Refresh a file lock."""
         try:
             resource = resource_from_path(path)
@@ -146,7 +145,7 @@ class CS3Lock:
             self.status_handler.handle_errors(e)
 
     @retry_on_auth_failure
-    def set_lock(self, path: str, app_name: str, lock_id: Union[str, int]) -> None:
+    def set_lock(self, path: str, app_name: str, lock_id: str | int) -> None:
         """Set a file lock."""
         try:
             resource = resource_from_path(path)

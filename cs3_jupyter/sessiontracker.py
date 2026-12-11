@@ -1,6 +1,5 @@
 import time
 import threading
-from typing import Optional
 
 class SessionTracker:
     def __init__(self, heartbeat_timeout_seconds: float = 15.0):
@@ -41,7 +40,7 @@ class SessionTracker:
             self._sessions[file_path][session_id] = time.time()
             return len(self._sessions[file_path])
 
-    def user_left(self, file_path: str, session_id: str) -> Optional[int]:
+    def user_left(self, file_path: str, session_id: str) -> int | None:
         """Call this on explicit Unlock. Returns the remaining active users.
 
         Returns None if the session was not tracked for this file, so a stray

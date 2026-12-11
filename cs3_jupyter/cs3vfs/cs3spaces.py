@@ -7,7 +7,6 @@ Emails: rasmus.oscar.welander@cern.ch.
 
 
 from .utils import resource_from_path
-from typing import List
 from .utils import retry_on_auth_failure
 
 class CS3Spaces:
@@ -30,7 +29,7 @@ class CS3Spaces:
         return result
 
     @retry_on_auth_failure
-    def list_spaces(self) -> List[dict]:
+    def list_spaces(self) -> list[dict]:
         """List existing spaces."""
         filter = self.client.space.create_storage_space_filter(filter_type = "TYPE_SPACE_TYPE", space_type = "project")
         try:

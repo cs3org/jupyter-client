@@ -6,7 +6,6 @@ Emails: rasmus.oscar.welander@cern.ch.
 """
 
 
-from typing import List
 from .utils import retry_on_auth_failure
 
 class CS3Groups:
@@ -15,7 +14,7 @@ class CS3Groups:
     """
 
     @retry_on_auth_failure
-    def find_groups(self, query: str, group_type) -> List[dict]:
+    def find_groups(self, query: str, group_type) -> list[dict]:
         """
         Find groups matching a query.
 
