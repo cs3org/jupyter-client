@@ -5,6 +5,8 @@ Authors: Rasmus Oscar Welander.
 Emails: rasmus.oscar.welander@cern.ch.
 """
 
+import errno
+
 from cs3client.exceptions import (
     AuthenticationException,
     PermissionDeniedException,
@@ -37,7 +39,8 @@ class StatusCodeHandler:
         if isinstance(e, (AuthenticationException, SecretNotSetException)):
             raise PermissionError("Authentication failed")
         if isinstance(e, PermissionDeniedException):
-            raise PermissionError("Permission denied")
+            # EACCES lets perm_to_403 turn it into a 403.
+            raise PermissionError(errno.EACCES, "Permission denied")
         if isinstance(e, ValueError):
             raise ValueError("Invalid input")
         # Keep the original text: reva reports several conditions (notably a
@@ -46,6 +49,7 @@ class StatusCodeHandler:
         raise OSError(f"Unknown error occurred: {e}") from e
 
 
+# The handlers call CS3 methods that leave cs3client exceptions untranslated.
 class ErrorToHttpCode:
     def map_exception_to_http_code(self, e: Exception) -> int:
         if isinstance(e, FileLockedException):

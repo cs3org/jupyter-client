@@ -14,7 +14,7 @@ import stat
 import time
 
 from .cs3file import CS3File
-from .utils import resource_from_path, retry_on_auth_failure, StatResult
+from .utils import resource_from_path, retry_on_auth_failure, translate_cs3_errors, StatResult
 from cs3client.cs3resource import Resource
 from cs3client.exceptions import NotFoundException
 from contextlib import contextmanager
@@ -151,17 +151,15 @@ class CS3VirtualFileSystem:
     def abs_path(self, path: str) -> str:
         return path
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def list_dir(self, path: str) -> list[tuple[str, 'StatResult']]:
         """List directory contents with stat information in one call."""
         resource = resource_from_path(path)
-        try:
-            result = self.client.file.list_dir(
-                self.auth.get_token(),
-                resource,
-            )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
+        result = self.client.file.list_dir(
+            self.auth.get_token(),
+            resource,
+        )
         items = []
         for item in result:
             stat_result = StatResult(item)
@@ -173,6 +171,7 @@ class CS3VirtualFileSystem:
 
         return items
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def mkdir(self, path: str) -> None:
         """Create directory."""
@@ -182,8 +181,6 @@ class CS3VirtualFileSystem:
                 self.auth.get_token(),
                 resource,
             )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
         finally:
             self.note_cs3_change(path)
 
@@ -192,6 +189,7 @@ class CS3VirtualFileSystem:
         """Remove directory (one call for the whole subtree)."""
         return self.unlink(path, with_lock=False)
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def unlink(self, path: str, with_lock: bool = True) -> None:
         """Remove file."""
@@ -205,11 +203,10 @@ class CS3VirtualFileSystem:
                 ## load-bearing: it is what lets us remove a file we hold.
                 lock_id=self.lock_value if with_lock else None,
             )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
         finally:
             self.note_cs3_change(path)
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def vfs_touch(self, path: str) -> None:
         """Create an empty file with CS3."""
@@ -219,8 +216,6 @@ class CS3VirtualFileSystem:
                 self.auth.get_token(),
                 resource,
             )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
         finally:
             self.note_cs3_change(path)
 
@@ -228,6 +223,7 @@ class CS3VirtualFileSystem:
         """Move file or directory."""
         self.vfs_rename(src, dst)
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def vfs_rename(self, src: str, dst: str) -> None:
         """Rename file or directory."""
@@ -240,23 +236,20 @@ class CS3VirtualFileSystem:
                 dst_resource,
                 lock_id=self.lock_value,
             )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
         finally:
             self.note_cs3_change(src, dst)
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def lstat(self, path: str) -> 'StatResult':
         """Get file stats."""
-        try:
-            result = self._stat_cached(path)
-            if result is None:
-                raise NotFoundException("not found")
-        except Exception as e:
-            self.status_handler.handle_errors(e)
+        result = self._stat_cached(path)
+        if result is None:
+            raise NotFoundException("not found")
 
         return StatResult(result)
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def access(self, path: str, mode: int) -> bool:
         """Check file access permissions."""
@@ -273,21 +266,17 @@ class CS3VirtualFileSystem:
             return True
         except PermissionError:
             return False
-        except Exception as e:
-            self.status_handler.handle_errors(e)
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def read_file(self, path: str, format: str | None = None, raw: bool = False) -> tuple[str | bytes, str] | tuple[str | bytes, str, bytes]:
         """Read a file with CS3."""
 
-        try:
-            resource = resource_from_path(path)
-            result = self.client.file.read_file(
-                self.auth.get_token(),
-                resource,
-            )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
+        resource = resource_from_path(path)
+        result = self.client.file.read_file(
+            self.auth.get_token(),
+            resource,
+        )
 
         # Collect all chunks
         bcontent = b''
@@ -310,17 +299,15 @@ class CS3VirtualFileSystem:
         b64_content = base64.encodebytes(bcontent).decode("ascii")
         return (b64_content, "base64", bcontent) if raw else (b64_content, "base64")
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def vfs_save_file(self, path: str, content: str | bytes, format: str) -> None:
         """Save a file with CS3."""
-        try:
-            if format == "text":
-                bcontent = content.encode("utf8")
-            else:
-                b64_bytes = content.encode("ascii")
-                bcontent = base64.decodebytes(b64_bytes)
-        except Exception as e:
-            return self.status_handler.handle_errors(e)
+        if format == "text":
+            bcontent = content.encode("utf8")
+        else:
+            b64_bytes = content.encode("ascii")
+            bcontent = base64.decodebytes(b64_bytes)
         resource = resource_from_path(path)
         try:
             self.client.file.write_file(
@@ -331,8 +318,6 @@ class CS3VirtualFileSystem:
                 self.lock_holder,
                 self.lock_value,
             )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
         finally:
             ## size and mtime just changed, and save() stats right after
             self.note_cs3_change(path)
@@ -381,6 +366,7 @@ class CS3VirtualFileSystem:
         """Copy file contents using streaming to avoid loading entire file in memory."""
         self.copyfile_sync(src, dst)
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def copyfile_sync(self, src: str, dst: str) -> None:
         """Copy file contents using streaming to avoid loading entire file in memory."""
@@ -403,23 +389,17 @@ class CS3VirtualFileSystem:
 
             # Stream write
             self._write_file_streamed(dst_resource, content_generator, file_size)
-
-        except Exception as e:
-            self.status_handler.handle_errors(e)
         finally:
             self.note_cs3_change(dst)
 
     def _write_file_streamed(self, resource: Resource, content_generator: Generator[bytes, None, None], size: int) -> None:
         """Write a file using streaming to avoid loading entire content in memory."""
-        try:
-            self.client.file.write_file(
-                self.auth.get_token(),
-                resource,
-                content_generator,  # Pass generator directly
-                size,
-            )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
+        self.client.file.write_file(
+            self.auth.get_token(),
+            resource,
+            content_generator,  # Pass generator directly
+            size,
+        )
 
     @retry_on_auth_failure
     async def copy_tree(self, src: str, dst: str) -> None:

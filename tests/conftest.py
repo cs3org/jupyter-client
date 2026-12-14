@@ -206,7 +206,7 @@ class FakeCS3:
 
 class FakeAuth:
     def __init__(self, *args, **kwargs):
-        pass
+        self.refreshes = 0
 
     def set_client_id(self, client_id):
         pass
@@ -216,6 +216,9 @@ class FakeAuth:
 
     def get_token(self):
         return ("x-access-token", "fake-token")
+
+    def refresh(self):
+        self.refreshes += 1
 
 
 @pytest.fixture

@@ -15,12 +15,57 @@ from functools import wraps
 from typing import  ParamSpec, TypeVar, cast
 from collections.abc import Callable
 
+from cs3client.exceptions import AuthenticationException, SecretNotSetException
+from tornado import web
+
 P = ParamSpec("P")
 R = TypeVar("R")
+
+AUTH_FAILURES = (AuthenticationException, SecretNotSetException)
+
+
+def translate_cs3_errors(func: Callable[P, R]) -> Callable[P, R]:
+    """Raise the builtin error the os function this method stands in for would.
+
+    Jupyter's contents code reacts to FileNotFoundError, PermissionError and
+    the like, so cs3client exceptions are translated by self.status_handler.
+    Methods only the server extension's handlers call skip this: the handlers
+    map cs3client exceptions straight to HTTP codes (ErrorToHttpCode).
+    Goes above @retry_on_auth_failure, so the retry still sees cs3client's own
+    authentication errors. An HTTPError is already a response and passes through.
+    """
+
+    if inspect.iscoroutinefunction(func):
+
+        @wraps(func)
+        async def async_wrapped(self, *args: P.args, **kwargs: P.kwargs) -> R:  # type: ignore[misc]
+            try:
+                return await func(self, *args, **kwargs)
+            except web.HTTPError:
+                raise
+            except Exception as e:
+                self.status_handler.handle_errors(e)
+
+        return cast(Callable[P, R], async_wrapped)
+
+    @wraps(func)
+    def wrapped(self, *args: P.args, **kwargs: P.kwargs) -> R:  # type: ignore[misc]
+        try:
+            return func(self, *args, **kwargs)
+        except web.HTTPError:
+            raise
+        except Exception as e:
+            self.status_handler.handle_errors(e)
+
+    return cast(Callable[P, R], wrapped)
+
 
 def retry_on_auth_failure(func: Callable[P, R]) -> Callable[P, R]:
     """Retry a CS3 call once after refreshing the token/secret.
 
+    Only authentication failures are retried, caught as cs3client raises them:
+    once translated they are a PermissionError like any permission denied,
+    which would fail the same way with a fresh token.
     Expects `self` to implement `_refresh_auth()`.
     Supports both sync and async callables.
     """
@@ -31,7 +76,7 @@ def retry_on_auth_failure(func: Callable[P, R]) -> Callable[P, R]:
         async def async_wrapped(self, *args: P.args, **kwargs: P.kwargs) -> R:  # type: ignore[misc]
             try:
                 return await func(self, *args, **kwargs)
-            except PermissionError as e:
+            except AUTH_FAILURES as e:
                 self.log.error(
                     f"cs3mixin: {func.__name__.upper()} AUTH ERROR - {e}, reading token and retrying...",
                 )
@@ -44,7 +89,7 @@ def retry_on_auth_failure(func: Callable[P, R]) -> Callable[P, R]:
     def wrapped(self, *args: P.args, **kwargs: P.kwargs) -> R:  # type: ignore[misc]
         try:
             return func(self, *args, **kwargs)
-        except PermissionError as e:
+        except AUTH_FAILURES as e:
             self.log.error(
                 f"cs3mixin: {func.__name__.upper()} AUTH ERROR - {e}, reading token and retrying...",
             )

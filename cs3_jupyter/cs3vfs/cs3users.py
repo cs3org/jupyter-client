@@ -13,6 +13,9 @@ from .utils import retry_on_auth_failure
 class CS3Users:
     """
     CS3 operations for users.
+
+    Only the server extension's handlers use these, and they map cs3client
+    exceptions to HTTP codes themselves, so errors are not translated here.
     """
 
     @retry_on_auth_failure
@@ -29,23 +32,17 @@ class CS3Users:
         if user_type:
             filters.append(User.create_find_user_filter("TYPE_USERTYPE", user_type=user_type))
 
-        try:
-            result = self.client.user.find_users(
-                self.auth.get_token(),
-                filters,
-            )
-            return result if result is not None else []
-        except Exception as e:
-            self.status_handler.handle_errors(e)
+        result = self.client.user.find_users(
+            self.auth.get_token(),
+            filters,
+        )
+        return result if result is not None else []
 
     @retry_on_auth_failure
     def get_user(self, idp: str, user_id: str) -> 'User':
         """Get user information by user ID and IDP."""
-        try:
-            result = self.client.user.get_user(
-                idp,
-                user_id,
-            )
-            return result if result is not None else {}
-        except Exception as e:
-            self.status_handler.handle_errors(e)
+        result = self.client.user.get_user(
+            idp,
+            user_id,
+        )
+        return result if result is not None else {}
