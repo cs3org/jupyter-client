@@ -3,22 +3,17 @@ File-based Checkpoints implementations.
 """
 
 from tornado.web import HTTPError
-from traitlets import Unicode
 import datetime
 from jupyter_server.services.contents.checkpoints import (
     AsyncCheckpoints,
 )
-from .fileio import CS3FileManagerMixin
 from .cs3vfs.statuscodehandler import FileLockedError
 
 
 
-class CS3FileCheckpoints(CS3FileManagerMixin,AsyncCheckpoints):
-
-    root_dir = Unicode(config=True)
-
-    def _root_dir_default(self):
-        return self.get_user_path()
+# Works through the contents manager (self.parent, which jupyter_server sets),
+# so it shares the manager's CS3 connection, login and stat cache.
+class CS3FileCheckpoints(AsyncCheckpoints):
 
     # If available, the CS3 backend/Reva creates checkpoints automatically,
     # meaning we don't need to create checkpoints and this has no real
@@ -73,17 +68,17 @@ class CS3FileCheckpoints(CS3FileManagerMixin,AsyncCheckpoints):
         return
 
     # Reva handles versioning, so list all versions as checkpoints.
-    # FIXME: we want to decouple this from CS3FileManagerMixin but
-    # that would require an extra parameter "contents_mgr" in the function signature.
+    # Unlike the other methods, this one is not passed the contents manager.
     async def list_checkpoints(self, path):
         """list the checkpoints for a given file"""
-        os_path = self._get_os_path(path)
+        contents_mgr = self.parent
+        os_path = contents_mgr._get_os_path(path)
         try:
-            self.lstat(os_path)
+            contents_mgr.lstat(os_path)
         ## We need to return a checkpoint here even if the file doesn't exist
         except OSError:
-            return [self._get_mock_checkpoint(path, self)]
-        versions = self.list_file_versions(os_path)
+            return [self._get_mock_checkpoint(path, contents_mgr)]
+        versions = contents_mgr.list_file_versions(os_path)
         checkpoints = []
         for version in versions:
             checkpoint_id = version.key
@@ -94,7 +89,7 @@ class CS3FileCheckpoints(CS3FileManagerMixin,AsyncCheckpoints):
             })
         if not checkpoints:
             # Return a mock checkpoint if no versions exist, otherwise jupyter will panic.
-            checkpoints.append(self._get_mock_checkpoint(path, self))
+            checkpoints.append(self._get_mock_checkpoint(path, contents_mgr))
         return checkpoints
 
     # a path for a checkpoint is just the file path in reva
