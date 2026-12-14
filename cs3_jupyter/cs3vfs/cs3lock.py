@@ -3,7 +3,7 @@ import cs3.storage.provider.v1beta1.resources_pb2 as cs3spr
 from cs3client.exceptions import NotFoundException
 from tornado.web import HTTPError
 from .statuscodehandler import FileLockedError
-from .utils import retry_on_auth_failure, resource_from_path
+from .utils import retry_on_auth_failure, translate_cs3_errors, resource_from_path
 
 # Result states of acquire_or_refresh_lock.
 LOCK_HELD = "held"
@@ -98,20 +98,19 @@ class CS3Lock:
             return holder or "unknown"
         return None
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def unlock(self, path: str, app_name: str, lock_id: str | int) -> None:
         """Unlock a file."""
-        try:
-            resource = resource_from_path(path)
-            return self.client.file.unlock(
-                self.auth.get_token(),
-                resource,
-                app_name,
-                lock_id,
-            )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
+        resource = resource_from_path(path)
+        return self.client.file.unlock(
+            self.auth.get_token(),
+            resource,
+            app_name,
+            lock_id,
+        )
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def get_lock(self, path: str) -> cs3spr.Lock | dict | None:
         """Get locks for a file."""
@@ -126,34 +125,28 @@ class CS3Lock:
             return None
         except FileNotFoundError:
             return None
-        except Exception as e:
-            self.status_handler.handle_errors(e)
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def refresh_lock(self, path: str, app_name: str, lock_id: str | int, existing_lock_id: str | int) -> None:
         """Refresh a file lock."""
-        try:
-            resource = resource_from_path(path)
-            return self.client.file.refresh_lock(
-                self.auth.get_token(),
-                resource,
-                app_name,
-                lock_id,
-                existing_lock_id,
-            )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
+        resource = resource_from_path(path)
+        return self.client.file.refresh_lock(
+            self.auth.get_token(),
+            resource,
+            app_name,
+            lock_id,
+            existing_lock_id,
+        )
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def set_lock(self, path: str, app_name: str, lock_id: str | int) -> None:
         """Set a file lock."""
-        try:
-            resource = resource_from_path(path)
-            return self.client.file.set_lock(
-                self.auth.get_token(),
-                resource,
-                app_name,
-                lock_id,
-            )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
+        resource = resource_from_path(path)
+        return self.client.file.set_lock(
+            self.auth.get_token(),
+            resource,
+            app_name,
+            lock_id,
+        )

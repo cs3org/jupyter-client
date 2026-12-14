@@ -12,31 +12,26 @@ from .utils import retry_on_auth_failure
 class CS3Spaces:
     """
     CS3 operations for spaces.
+
+    Only the server extension's handlers use these, and they map cs3client
+    exceptions to HTTP codes themselves, so errors are not translated here.
     """
 
     @retry_on_auth_failure
     def get_quota(self, path: str) -> 'QuotaResponse':  # noqa: F821
         """Get resource quota."""
-        try:
-            resource = resource_from_path(path)
-            result = self.client.file.get_quota(
-                self.auth.get_token(),
-                resource,
-            )
-        except Exception as e:
-            self.status_handler.handle_errors(e)
-
-        return result
+        resource = resource_from_path(path)
+        return self.client.file.get_quota(
+            self.auth.get_token(),
+            resource,
+        )
 
     @retry_on_auth_failure
     def list_spaces(self) -> list[dict]:
         """List existing spaces."""
         filter = self.client.space.create_storage_space_filter(filter_type = "TYPE_SPACE_TYPE", space_type = "project")
-        try:
-            result = self.client.space.list_storage_spaces(
-                self.auth.get_token(),
-                [filter],
-            )
-            return result if result is not None else []
-        except Exception as e:
-            self.status_handler.handle_errors(e)
+        result = self.client.space.list_storage_spaces(
+            self.auth.get_token(),
+            [filter],
+        )
+        return result if result is not None else []
