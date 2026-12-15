@@ -28,7 +28,9 @@ class CS3FileCheckpoints(AsyncCheckpoints):
         if versions:
             latest_version = max(versions, key=lambda v: v.mtime)
             checkpoint_id = latest_version.key
-            last_modified = str(latest_version.mtime)
+            # A datetime, which the API sends as ISO 8601: JupyterLab cannot
+            # read a bare Unix timestamp and silently drops the revert dialog.
+            last_modified = datetime.datetime.fromtimestamp(latest_version.mtime, tz=datetime.UTC)
             return {
                 "id": checkpoint_id,
                 "last_modified": last_modified,
@@ -82,7 +84,7 @@ class CS3FileCheckpoints(AsyncCheckpoints):
         checkpoints = []
         for version in versions:
             checkpoint_id = version.key
-            last_modified = str(version.mtime)
+            last_modified = datetime.datetime.fromtimestamp(version.mtime, tz=datetime.UTC)
             checkpoints.append({
                 "id": checkpoint_id,
                 "last_modified": last_modified,
