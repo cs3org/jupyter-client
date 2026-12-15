@@ -134,10 +134,6 @@ class CS3VirtualFileSystem:
         except Exception:
             return False
 
-    def is_abs(self, path: str) -> bool:
-        """Check if path is absolute."""
-        return path.startswith(self.root_path)
-
     def relative_path(self, path: str) -> str:
         """Get the path relative to the root_path
 
@@ -434,24 +430,3 @@ class CS3VirtualFileSystem:
                 await self.copy_tree(src_path, dst_path)
             else:
                 await self.copyfile(src_path, dst_path)
-
-    def rm_tree(self, path: str) -> None:
-        """Remove directory tree."""
-        if self.is_dir(path):
-            self.unlink(path)
-
-    # Jupyter core utils
-    def ensure_dir_exists(self, path: str) -> None:
-        """Ensure directory exists."""
-        if not self.vfs_exists(path):
-            parent = os.path.dirname(path)
-            # Ensure parent directory exists
-            if parent and not self.vfs_exists(parent):
-                self.ensure_dir_exists(parent)
-            self.mkdir(path)
-
-
-# Convenience function to create a global CS3 file system instance
-def create_cs3_filesystem(config, root_path, client_id = None, client_secret = None) -> CS3VirtualFileSystem:
-    """Create a CS3FileSystem instance."""
-    return CS3VirtualFileSystem(config, root_path, client_id=client_id, client_secret=client_secret)
