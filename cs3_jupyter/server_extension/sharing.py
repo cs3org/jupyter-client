@@ -371,55 +371,6 @@ class SharedByResourceHandler(ShareHandlerBase):
         return shares
 
 
-class FindUsersHandler(_CS3HandlerBase):
-    """
-    Handler for finding users.
-    :query search: The query string for TYPE_QUERY filter.
-    :field user_type: The user type for TYPE_USER_TYPE filter. Supported types: USER_TYPE_PRIMARY,
-        USER_TYPE_SECONDARY, USER_TYPE_SERVICE, USER_TYPE_GUEST, USER_TYPE_FEDERATED, USER_TYPE_LIGHTWEIGHT,
-        USER_TYPE_SPACE_OWNER.
-    """
-    @web.authenticated
-    async def get(self):
-        search = self.get_query_argument("search", default="")
-        user_type = self.get_query_argument("type", default=None)
-        try:
-            users = self.cs3.find_users(search, user_type=user_type)
-        except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
-            return
-        users_list = [
-            MessageToDict(s, preserving_proto_field_name=True)
-            for s in users
-        ]
-        self.set_header("Content-Type", "application/json")
-        self.write({"search": search, "items": users_list})
-
-class FindGroupsHandler(_CS3HandlerBase):
-    """
-    Handler for finding groups.
-    :query search: The query string for TYPE_QUERY filter.
-    """
-    @web.authenticated
-    async def get(self):
-        search = self.get_query_argument("search", default="")
-        try:
-            # We don't use GROUP_TYPE_FEDERATED, all groups are regular groups.
-            groups = self.cs3.find_groups(search, "GROUP_TYPE_REGULAR")
-        except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
-            return
-        groups_list = [
-            MessageToDict(s, preserving_proto_field_name=True)
-            for s in groups
-        ]
-        self.set_header("Content-Type", "application/json")
-        self.write({"search": search, "items": groups_list})
-
 class GetMyQuotaHandler(_CS3HandlerBase):
     """
     Handler for retrieving the current user's quota.
