@@ -3,12 +3,24 @@ File-based Checkpoints implementations.
 """
 
 from tornado.web import HTTPError
+import base64
 import datetime
 from jupyter_server.services.contents.checkpoints import (
     AsyncCheckpoints,
 )
 from .cs3vfs.statuscodehandler import FileLockedError
 
+
+# Jupyter routes a checkpoint id only if it matches [\w-]+, and reva's version
+# keys have dots (EOS: "1789499741.c123cc9d"), so the id is the key in
+# URL-safe base64 without padding.
+def _checkpoint_id(version_key: str) -> str:
+    return base64.urlsafe_b64encode(version_key.encode()).decode().rstrip("=")
+
+
+def _version_key(checkpoint_id: str) -> str:
+    padded = checkpoint_id + "=" * (-len(checkpoint_id) % 4)
+    return base64.urlsafe_b64decode(padded).decode()
 
 
 # Works through the contents manager (self.parent, which jupyter_server sets),
@@ -27,7 +39,7 @@ class CS3FileCheckpoints(AsyncCheckpoints):
         # and we need to find the latest version based on Mtime
         if versions:
             latest_version = max(versions, key=lambda v: v.mtime)
-            checkpoint_id = latest_version.key
+            checkpoint_id = _checkpoint_id(latest_version.key)
             # A datetime, which the API sends as ISO 8601: JupyterLab cannot
             # read a bare Unix timestamp and silently drops the revert dialog.
             last_modified = datetime.datetime.fromtimestamp(latest_version.mtime, tz=datetime.UTC)
@@ -47,9 +59,13 @@ class CS3FileCheckpoints(AsyncCheckpoints):
         # there is nothing to restore.
         if checkpoint_id == "0_0":
             return
+        try:
+            version_key = _version_key(checkpoint_id)
+        except ValueError:  # not base64, or not text
+            self.no_such_checkpoint(path, checkpoint_id)  # raises a 404
         os_path = contents_mgr._get_os_path(path)
         try:
-            contents_mgr.restore_file_version(os_path, checkpoint_id)
+            contents_mgr.restore_file_version(os_path, version_key)
         except FileLockedError as e:
             raise HTTPError(423, f"{path} is locked") from e
         return
@@ -83,7 +99,7 @@ class CS3FileCheckpoints(AsyncCheckpoints):
         versions = contents_mgr.list_file_versions(os_path)
         checkpoints = []
         for version in versions:
-            checkpoint_id = version.key
+            checkpoint_id = _checkpoint_id(version.key)
             last_modified = datetime.datetime.fromtimestamp(version.mtime, tz=datetime.UTC)
             checkpoints.append({
                 "id": checkpoint_id,
