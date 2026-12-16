@@ -1,6 +1,7 @@
 import { JupyterFrontEnd } from '@jupyterlab/application';
 import { FileBrowser, Uploader } from '@jupyterlab/filebrowser';
 import { PanelLayout, Widget } from '@lumino/widgets';
+import { PACKAGE_NAME, LOG_PREFIX } from './constants';
 
 /**
  * Commands that create a file in their `cwd` argument, or in the folder
@@ -30,7 +31,7 @@ const WRITE_COMMANDS = new Set([
   'filebrowser:rename',
   // Sharing again needs more than read access, so a "Can view" share
   // cannot be shared on.
-  '@cs3org/cs3-jupyter:share-file'
+  `${PACKAGE_NAME}:share-file`
 ]);
 
 const CSS = {
@@ -112,7 +113,7 @@ export function trackReadOnlyFolders(app: JupyterFrontEnd, fileBrowser: FileBrow
         setReadOnly(!model.writable);
       }
     } catch (err) {
-      console.warn('[cs3org/cs3-jupyter-client] Could not check if folder is writable', err);
+      console.warn(`${LOG_PREFIX} Could not check if folder is writable`, err);
       setReadOnly(false);
     }
   };
