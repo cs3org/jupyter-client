@@ -4,6 +4,7 @@ import { ReactWidget } from '@jupyterlab/ui-components';
 import { JupyterFrontEnd } from '@jupyterlab/application';
 import { Space, fetchSpaces } from './spaces';
 import { CERNBOX_LOGO_SVG } from './icons';
+import { LOG_PREFIX } from './constants';
 
 function SpaceItem({ space, onNavigate }: { space: Space; onNavigate: (space: Space) => void }) {
   return (
@@ -56,7 +57,7 @@ function SpacesPanel({
       // Switch to the file browser tab in the sidebar
       shell.activateById(fileBrowser.id);
     } catch (err) {
-      console.error(`[cs3org/cs3-jupyter:spaces] Failed to navigate to ${space.path}:`, err);
+      console.error(`${LOG_PREFIX} Failed to navigate to ${space.path}:`, err);
     }
   };
 
