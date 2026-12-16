@@ -45,22 +45,20 @@ class CS3Sharing:
         # We need to use the resource ID filter to get shares for a specific resource the path is not enough.
         resource_info = self.client.file.stat(self.auth.get_token(), resource)
         filter = self.client.share.create_share_filter(filter_type="TYPE_RESOURCE_ID", resource_id=resource_info.id)
-        result = self.client.share.list_existing_shares(
+        return self.client.share.list_existing_shares(
             self.auth.get_token(),
             filter_list=[filter],
         )
-        return result if result is not None else []
 
     @retry_on_auth_failure
     # This is when we want to list "shared by me" shares
     def list_existing_shares_by_creator(self, creator_idp: str, creator_opaque_id: str) -> list[dict]:
         """List existing shares created by a user."""
         filter = self.client.share.create_share_filter(filter_type="TYPE_CREATOR", creator_opaque_id=creator_opaque_id, creator_idp=creator_idp)
-        result = self.client.share.list_existing_shares(
+        return self.client.share.list_existing_shares(
             self.auth.get_token(),
             [filter],
         )
-        return result if result is not None else []
 
     @retry_on_auth_failure
     def remove_share(self, share_id: str) -> None:
@@ -83,10 +81,9 @@ class CS3Sharing:
     @retry_on_auth_failure
     def list_received_existing_shares(self) -> list[dict]:
         """List existing received shares."""
-        result = self.client.share.list_received_existing_shares(
+        return self.client.share.list_received_existing_shares(
             self.auth.get_token(),
         )
-        return result if result is not None else []
 
     @retry_on_auth_failure
     def update_received_share(self, share_id: str, hidden: bool) -> None:
@@ -126,11 +123,10 @@ class CS3Sharing:
     def list_existing_public_shares_by_creator(self, creator_idp: str, creator_opaque_id: str) -> list[dict]:
         """List existing public shares by creator."""
         filter = self.client.share.create_public_share_filter(filter_type="TYPE_CREATOR", creator_idp=creator_idp, creator_opaque_id=creator_opaque_id)
-        result = self.client.share.list_existing_public_shares(
+        return self.client.share.list_existing_public_shares(
             self.auth.get_token(),
             [filter],
         )
-        return result if result is not None else []
 
     @retry_on_auth_failure
     def list_existing_public_shares_by_resource(self, path: str) -> list[dict]:
@@ -138,11 +134,10 @@ class CS3Sharing:
         resource = resource_from_path(path)
         resource_info = self.client.file.stat(self.auth.get_token(), resource)
         filter = self.client.share.create_public_share_filter(filter_type="TYPE_RESOURCE_ID", resource_id=resource_info.id)
-        result = self.client.share.list_existing_public_shares(
+        return self.client.share.list_existing_public_shares(
             self.auth.get_token(),
             filter_list=[filter],
         )
-        return result if result is not None else []
 
     @retry_on_auth_failure
     def update_public_share(self, share_id: str, type: str,role: str | None = None, password: str | None = None,

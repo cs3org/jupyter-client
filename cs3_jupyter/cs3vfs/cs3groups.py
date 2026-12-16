@@ -31,20 +31,18 @@ class CS3Groups:
         if group_type:
             filters.append(self.client.group.create_find_group_filter("TYPE_GROUPTYPE", query=None, group_type=group_type))
 
-        result = self.client.group.find_groups(
+        return self.client.group.find_groups(
             self.auth.get_token(),
             filters,
         )
-        return result if result is not None else []
 
     @retry_on_auth_failure
     def get_group(self, opaque_id: str, idp: str) -> dict:
         """
         Get information about a specific group by its ID and idp.
         """
-        result = self.client.group.get_group(
+        return self.client.group.get_group(
             self.auth.get_token(),
             opaque_id,
             idp,
         )
-        return result if result is not None else {}

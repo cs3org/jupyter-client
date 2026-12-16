@@ -30,8 +30,7 @@ class CS3Spaces:
     def list_spaces(self) -> list[dict]:
         """List existing spaces."""
         filter = self.client.space.create_storage_space_filter(filter_type = "TYPE_SPACE_TYPE", space_type = "project")
-        result = self.client.space.list_storage_spaces(
+        return self.client.space.list_storage_spaces(
             self.auth.get_token(),
             [filter],
         )
-        return result if result is not None else []
