@@ -19,6 +19,7 @@ from cs3client.cs3resource import Resource
 from cs3client.exceptions import NotFoundException
 from contextlib import contextmanager
 from collections.abc import Generator
+from typing import BinaryIO
 from tornado import web
 
 
@@ -316,6 +317,25 @@ class CS3VirtualFileSystem:
             )
         finally:
             ## size and mtime just changed, and save() stats right after
+            self.note_cs3_change(path)
+
+    @translate_cs3_errors
+    @retry_on_auth_failure
+    def vfs_upload(self, path: str, stream: BinaryIO, size: int) -> None:
+        """Upload `size` bytes from a binary file object with CS3, holding our lock."""
+        # The auth retry calls this again, so always send from the start.
+        stream.seek(0)
+        resource = resource_from_path(path)
+        try:
+            self.client.file.write_file(
+                self.auth.get_token(),
+                resource,
+                stream,
+                size,
+                self.lock_holder,
+                self.lock_value,
+            )
+        finally:
             self.note_cs3_change(path)
 
     @retry_on_auth_failure
