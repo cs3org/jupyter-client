@@ -32,17 +32,15 @@ class CS3Users:
         if user_type:
             filters.append(User.create_find_user_filter("TYPE_USERTYPE", user_type=user_type))
 
-        result = self.client.user.find_users(
+        return self.client.user.find_users(
             self.auth.get_token(),
             filters,
         )
-        return result if result is not None else []
 
     @retry_on_auth_failure
     def get_user(self, idp: str, user_id: str) -> 'User':
         """Get user information by user ID and IDP."""
-        result = self.client.user.get_user(
+        return self.client.user.get_user(
             idp,
             user_id,
         )
-        return result if result is not None else {}

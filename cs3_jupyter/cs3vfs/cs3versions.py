@@ -19,11 +19,10 @@ class CS3FileVersions:
     def list_file_versions(self, path: str) -> Generator["FileVersion", any, any]:  # noqa: F821
         """List file versions"""
         resource = resource_from_path(path)
-        result = self.client.checkpoint.list_file_versions(
+        return self.client.checkpoint.list_file_versions(
             self.auth.get_token(),
             resource,
         )
-        return result if result is not None else []
 
     @translate_cs3_errors
     @retry_on_auth_failure
