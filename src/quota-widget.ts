@@ -1,5 +1,6 @@
 import { FileBrowser } from '@jupyterlab/filebrowser';
 import { fetchQuota, formatBytes } from './quota';
+import { onStorageRestored } from './storage-errors';
 
 const CSS = {
   container: 'swan-quota-container',
@@ -38,6 +39,11 @@ export async function attachQuotaIndicator(fileBrowser: FileBrowser): Promise<vo
   container.appendChild(barOuter);
 
   fileBrowser.node.appendChild(container);
+
+  // Reload as soon as the storage works again, e.g. after it was down at startup
+  onStorageRestored(() => {
+    void updateQuota(label, barInner);
+  });
 
   // Initial load
   await updateQuota(label, barInner);
