@@ -3,12 +3,14 @@ from __future__ import annotations
 import asyncio
 import jwt
 import os
+import time
 from configparser import ConfigParser
 from typing import Any
 
 from anyio.to_thread import run_sync
 from cs3client.auth import Auth
 from cs3client.cs3client import CS3Client
+from cs3client.exceptions import UnavailableException
 from traitlets import Bool, Callable, Int, Unicode
 from traitlets.config.configurable import LoggingConfigurable
 
@@ -22,6 +24,10 @@ from .cs3vfs.cs3groups import CS3Groups
 from .cs3vfs.cs3users import CS3Users
 from .cs3vfs.cs3lock import CS3Lock
 from .sessiontracker import SessionTracker
+
+# After reva could not be reached, requests fail at once for this long before
+# the next one tries again: each try blocks the server for up to grpc_timeout.
+CONNECT_RETRY_SECONDS = 10
 
 
 class FileAuth(Auth):
@@ -120,9 +126,15 @@ class CS3Mixin(CS3VirtualFileSystem, CS3Groups, CS3Users, CS3Spaces, CS3Sharing,
         self._pending_paths: dict[str, float] = {}  # changed via CS3, mount may lag
         super().__init__(**kwargs)
         self._config = self._create_cs3_config()
-        self.client = CS3Client(self._config, "cs3client", self.log)
-        self.auth = FileAuth(self.client, self.token_path)
-        self.auth.set_client_id(self.client_id)
+        self._client: CS3Client | None = None
+        self._auth: FileAuth | None = None
+        self._next_connect = 0.0
+        try:
+            self._client, self._auth = self._connect()
+        except UnavailableException as e:
+            # Start anyway: until reva can be reached, requests answer 503 with
+            # a message the UI shows, and the first one after creates the client.
+            self.log.warning(f"Storage unavailable at startup, starting anyway: {e}")
         self.session_tracker = SessionTracker(heartbeat_timeout_seconds=self.lock_expiration)
         self.log.debug(f"CS3ClientMixinBase initialized with path: {self.root_path}")
 
@@ -137,6 +149,33 @@ class CS3Mixin(CS3VirtualFileSystem, CS3Groups, CS3Users, CS3Spaces, CS3Sharing,
         if self.lock_holder_suffix_client_id and self.client_id:
             return f"{self.lock_app_name}-{self.client_id}"
         return self.lock_app_name
+
+    @property
+    def client(self) -> CS3Client:
+        """The cs3client, created on first use if reva was down at startup."""
+        if self._client is None:
+            self._client, self._auth = self._connect()
+        return self._client
+
+    @property
+    def auth(self) -> FileAuth:
+        if self._auth is None:
+            self._client, self._auth = self._connect()
+        return self._auth
+
+    def _connect(self) -> tuple[CS3Client, FileAuth]:
+        """Create the cs3client. Raises UnavailableException while reva cannot be reached."""
+        wait = self._next_connect - time.monotonic()
+        if wait > 0:
+            raise UnavailableException(f"Failed to connect to Reva via GRPC, trying again in {wait:.0f}s")
+        try:
+            client = CS3Client(self._config, "cs3client", self.log)
+        except UnavailableException:
+            self._next_connect = time.monotonic() + CONNECT_RETRY_SECONDS
+            raise
+        auth = FileAuth(client, self.token_path)
+        auth.set_client_id(self.client_id)
+        return client, auth
 
     def get_user_path(self) -> str:
         return self.root_path
@@ -157,6 +196,10 @@ class CS3Mixin(CS3VirtualFileSystem, CS3Groups, CS3Users, CS3Spaces, CS3Sharing,
         cs3config.set("cs3client", "lock_not_impl", str(self.lock_not_impl).lower())
         cs3config.set("cs3client", "lock_by_setting_attr", str(self.lock_by_setting_attr).lower())
         cs3config.set("cs3client", "lock_expiration", str(self.lock_expiration))
+        # How long creating the client waits for reva. While reva has been
+        # down since startup, every request tries again and waits this long,
+        # and the server does not respond meanwhile, so keep it short.
+        cs3config.set("cs3client", "grpc_timeout", "2")
         return cs3config
 
     def ensure_lock_refresher(self) -> None:
