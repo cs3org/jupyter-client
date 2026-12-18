@@ -276,12 +276,15 @@ class CS3VirtualFileSystem:
             resource,
         )
 
-        # Collect all chunks
-        bcontent = b''
+        # Collect all chunks and join them once: adding each chunk to the
+        # bytes so far copies them every time, which grows with the square of
+        # the file size.
+        chunks = []
         for chunk in result:
             if isinstance(chunk, Exception):
                 raise chunk
-            bcontent += chunk
+            chunks.append(chunk)
+        bcontent = b"".join(chunks)
 
         if format == "byte":
             return (bcontent, "byte", bcontent) if raw else (bcontent, "byte")
