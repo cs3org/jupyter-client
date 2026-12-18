@@ -201,6 +201,13 @@ def test_copy_does_not_block_the_server(manager, patch_cs3, monkeypatch, path, c
     assert all(n > 0 for n in ticks_during_reads)
 
 
+def test_read_joins_a_file_that_arrives_in_chunks(manager, patch_cs3, monkeypatch):
+    patch_cs3.put(f"{ROOT}/f.bin", b"abcdef")
+    monkeypatch.setattr(patch_cs3, "read_file", lambda *args, **kwargs: iter([b"ab", b"cd", b"ef"]))
+
+    assert manager.read_file(f"{ROOT}/f.bin", format="byte") == (b"abcdef", "byte")
+
+
 def test_chunked_upload_assembles_file(manager, patch_cs3):
     """Regression: without a chunk-aware save every chunk truncate-overwrote."""
     asyncio.run(manager.save({"type": "file", "content": "aa", "format": "text", "chunk": 1}, "big.txt"))
