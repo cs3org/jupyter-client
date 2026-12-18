@@ -13,6 +13,8 @@ import os
 import stat
 import time
 
+from anyio.to_thread import run_sync
+
 from .cs3file import CS3File
 from .utils import resource_from_path, retry_on_auth_failure, translate_cs3_errors, StatResult
 from cs3client.cs3resource import Resource
@@ -359,8 +361,12 @@ class CS3VirtualFileSystem:
             return 0
 
     async def copyfile(self, src: str, dst: str) -> None:
-        """Copy file contents using streaming to avoid loading entire file in memory."""
-        self.copyfile_sync(src, dst)
+        """Copy file contents using streaming to avoid loading entire file in memory.
+
+        Runs in a worker thread: the copy downloads and uploads the whole file,
+        and the server would not answer anything else until it is done.
+        """
+        await run_sync(self.copyfile_sync, src, dst)
 
     @translate_cs3_errors
     @retry_on_auth_failure
@@ -397,8 +403,12 @@ class CS3VirtualFileSystem:
             size,
         )
 
-    @retry_on_auth_failure
     async def copy_tree(self, src: str, dst: str) -> None:
+        """Copy directory tree, in a worker thread like copyfile."""
+        await run_sync(self.copy_tree_sync, src, dst)
+
+    @retry_on_auth_failure
+    def copy_tree_sync(self, src: str, dst: str) -> None:
         """Copy directory tree."""
         self.mkdir(dst)
         dir_contents = self.list_dir(src)
@@ -407,6 +417,6 @@ class CS3VirtualFileSystem:
             dst_path = os.path.join(dst, dir_name)
 
             if self.is_dir(src_path):
-                await self.copy_tree(src_path, dst_path)
+                self.copy_tree_sync(src_path, dst_path)
             else:
-                await self.copyfile(src_path, dst_path)
+                self.copyfile_sync(src_path, dst_path)

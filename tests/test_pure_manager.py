@@ -1,6 +1,7 @@
 """Pure CS3 manager: lock-aware save funnel, chunked upload, read-only models."""
 
 import asyncio
+import time
 
 import pytest
 from cs3client.exceptions import AlreadyExistsException
@@ -163,6 +164,41 @@ def test_copy_streams_server_side_without_locking(manager, patch_cs3):
     assert patch_cs3.files[f"{ROOT}/a-Copy1.txt"] == b"x"
     assert model["path"].lstrip("/") == "a-Copy1.txt"
     assert patch_cs3.locks == {}
+
+
+@pytest.mark.parametrize(("path", "copied", "content"), [("a.txt", "a-Copy1.txt", b"x"), ("d", "d-Copy1/b.txt", b"y")])
+def test_copy_does_not_block_the_server(manager, patch_cs3, monkeypatch, path, copied, content):
+    """A copy moves whole files through the server: other requests must not wait for it."""
+    patch_cs3.put(f"{ROOT}/a.txt", b"x")
+    patch_cs3.files[f"{ROOT}/d"] = DIR
+    patch_cs3.put(f"{ROOT}/d/b.txt", b"y")
+    ticks, ticks_during_reads = [], []
+    read_file = patch_cs3.read_file
+
+    def slow_read_file(*args, **kwargs):
+        before = len(ticks)
+        time.sleep(0.2)
+        ticks_during_reads.append(len(ticks) - before)
+        return read_file(*args, **kwargs)
+
+    monkeypatch.setattr(patch_cs3, "read_file", slow_read_file)
+
+    async def tick():
+        while True:
+            ticks.append(1)
+            await asyncio.sleep(0.01)
+
+    async def copy_while_ticking():
+        ticker = asyncio.ensure_future(tick())
+        await manager.copy(path, "")  # into the top folder, as JupyterLab asks
+        ticker.cancel()
+
+    asyncio.run(copy_while_ticking())
+
+    assert patch_cs3.files[f"{ROOT}/{copied}"] == content
+    # the event loop kept running during every download
+    assert ticks_during_reads
+    assert all(n > 0 for n in ticks_during_reads)
 
 
 def test_chunked_upload_assembles_file(manager, patch_cs3):
