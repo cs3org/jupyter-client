@@ -6,6 +6,7 @@ import pytest
 from cs3client.exceptions import AuthenticationException, PermissionDeniedException
 
 from cs3_jupyter.cs3largefilemanager import CS3LargeFileManager
+from cs3_jupyter.cs3vfs.statuscodehandler import StorageAuthError
 
 from conftest import DIR, make_manager
 
@@ -46,7 +47,7 @@ def test_auth_failure_after_the_retry_is_a_permission_error(manager, patch_cs3, 
     errors = [AuthenticationException("expired"), AuthenticationException("expired")]
     calls = fail_make_dir(monkeypatch, patch_cs3, errors)
 
-    with pytest.raises(PermissionError, match="Authentication failed"):
+    with pytest.raises(StorageAuthError):  # a PermissionError
         manager.mkdir(f"{ROOT}/d")
     assert (len(calls), manager.auth.refreshes) == (2, 1)
 

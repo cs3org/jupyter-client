@@ -25,6 +25,7 @@ from jupyter_server.utils import ApiPath, to_api_path, to_os_path
 from .cs3mixin import CS3Mixin
 from .cs3vfs.cs3lock import LOCK_NO_FILE
 from .cs3vfs.cs3vfs import MOUNT_LAG_TIMEOUT_SECONDS
+from .cs3vfs.statuscodehandler import StorageAuthError, StorageUnavailableError
 
 
 if TYPE_CHECKING:
@@ -286,6 +287,8 @@ class CS3FileManagerMixin(CS3Mixin, LoggingConfigurable):
         os_path = to_os_path(ApiPath(path), root)
         try:
             self.lstat(os_path)
+        except (StorageUnavailableError, StorageAuthError):
+            raise  # OSErrors too, but no later call would get through to reva either
         except OSError:
             # OSError could be FileNotFound, PermissionError, etc.
             # those should raise (or not) elsewhere

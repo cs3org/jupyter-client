@@ -8,6 +8,7 @@ import { openEditShareModal } from './share-edit-modal';
 import { attachQuotaIndicator } from './quota-widget';
 import { DocumentLockTracker } from './locking';
 import { trackReadOnlyFolders } from './read-only';
+import { notifyStorageErrors } from './storage-errors';
 import { PACKAGE_NAME, LOG_PREFIX } from './constants';
 
 /**
@@ -145,4 +146,21 @@ const readOnlyPlugin: JupyterFrontEndPlugin<void> = {
   }
 };
 
-export default [sharesPlugin, spacesPlugin, quotaPlugin, lockingPlugin, readOnlyPlugin];
+/**
+ * The Storage Errors plugin.
+ *
+ * Shows a notification while the storage cannot be reached or does not accept
+ * the login, which the file browser would otherwise not report.
+ */
+const storageErrorsPlugin: JupyterFrontEndPlugin<void> = {
+  id: `${PACKAGE_NAME}:storage-errors`,
+  description: 'Notify the user while the CERNBox storage cannot be used',
+  autoStart: true,
+  requires: [IDefaultFileBrowser],
+  activate: (app: JupyterFrontEnd, fileBrowser: IDefaultFileBrowser) => {
+    console.log(`${LOG_PREFIX} Activating storage-errors plugin`);
+    notifyStorageErrors(app, fileBrowser);
+  }
+};
+
+export default [sharesPlugin, spacesPlugin, quotaPlugin, lockingPlugin, readOnlyPlugin, storageErrorsPlugin];
