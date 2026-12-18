@@ -44,7 +44,7 @@ def translate_cs3_errors(func: Callable[P, R]) -> Callable[P, R]:
             except web.HTTPError:
                 raise
             except Exception as e:
-                self.status_handler.handle_errors(e)
+                self.status_handler.handle_errors(e, self.log)
 
         return cast(Callable[P, R], async_wrapped)
 
@@ -55,7 +55,7 @@ def translate_cs3_errors(func: Callable[P, R]) -> Callable[P, R]:
         except web.HTTPError:
             raise
         except Exception as e:
-            self.status_handler.handle_errors(e)
+            self.status_handler.handle_errors(e, self.log)
 
     return cast(Callable[P, R], wrapped)
 

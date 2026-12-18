@@ -5,6 +5,7 @@ from tornado import web
 from jupyter_server.base.handlers import APIHandler
 from jupyter_server.utils import url_path_join
 from google.protobuf.json_format import MessageToDict
+from cs3client.exceptions import UnavailableException
 from cs3_jupyter.cs3vfs.statuscodehandler import ErrorToHttpCode
 from .utils import cache_get_user_info
 from cs3_jupyter.cs3mixin import CS3Mixin
@@ -14,6 +15,14 @@ class _CS3HandlerBase(APIHandler):
     @property
     def cs3(self) -> CS3Mixin:
         return self.settings["cs3_sharing_client"]
+
+    def write_cs3_error(self, e: Exception) -> None:
+        """Answer with the HTTP status and message for a cs3client exception."""
+        errors = ErrorToHttpCode()
+        if isinstance(e, UnavailableException):
+            self.log.warning(f"Storage unavailable: {e}")
+        self.set_status(errors.map_exception_to_http_code(e))
+        self.write({"error": errors.message(e)})
 
 
 class SharesHandler(_CS3HandlerBase):
@@ -41,9 +50,7 @@ class SharesHandler(_CS3HandlerBase):
         try:
             share = self.cs3.create_share(path, opaque_id, idp, role, grantee_type)
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
 
         share = MessageToDict(share, preserving_proto_field_name=True)
@@ -69,9 +76,7 @@ class SharesHandler(_CS3HandlerBase):
         try:
             share = self.cs3.update_share(share_id, role=role, display_name=display_name)
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
 
         share = MessageToDict(share, preserving_proto_field_name=True)
@@ -89,9 +94,7 @@ class SharesHandler(_CS3HandlerBase):
         try:
             self.cs3.remove_share(share_id)
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
 
         self.set_status(204)
@@ -142,9 +145,7 @@ class LinkHandler(_CS3HandlerBase):
                 notify_uploads_extra_recipients=notify_uploads_extra_recipients,
             )
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
 
         share = MessageToDict(share, preserving_proto_field_name=True)
@@ -195,9 +196,7 @@ class LinkHandler(_CS3HandlerBase):
                 notify_uploads_extra_recipients=notify_uploads_extra_recipients,
             )
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
         share = MessageToDict(share, preserving_proto_field_name=True)
 
@@ -216,9 +215,7 @@ class LinkHandler(_CS3HandlerBase):
         try:
             self.cs3.remove_public_share(share_id)
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
 
         self.set_status(204)
@@ -255,9 +252,7 @@ class SharedWithMeHandler(ShareHandlerBase):
         try:
             shares, _ = self.cs3.list_received_existing_shares()
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
         shares_list = [
             MessageToDict(s, preserving_proto_field_name=True)
@@ -290,9 +285,7 @@ class SharedByMeHandler(ShareHandlerBase):
             shares, _ = self.cs3.list_existing_shares_by_creator(self.cs3.user_idp, self.cs3.user_opaque_id)
             public_shares, _ = self.cs3.list_existing_public_shares_by_creator(self.cs3.user_idp, self.cs3.user_opaque_id)
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
         shares_list = [
             MessageToDict(s, preserving_proto_field_name=True)
@@ -333,9 +326,7 @@ class SharedByResourceHandler(ShareHandlerBase):
             shares, _ = self.cs3.list_existing_shares_by_resource(path)
             public_shares, _ = self.cs3.list_existing_public_shares_by_resource(path)
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
         shares_list = [
             MessageToDict(s, preserving_proto_field_name=True)
@@ -381,9 +372,7 @@ class GetMyQuotaHandler(_CS3HandlerBase):
         try:
             quota = self.cs3.get_quota(path)
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
         quota_dict = MessageToDict(quota, preserving_proto_field_name=True)
         self.set_header("Content-Type", "application/json")
@@ -398,9 +387,7 @@ class GetSpaceHandler(_CS3HandlerBase):
         try:
             spaces = self.cs3.list_spaces()
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
         spaces_list = [
             MessageToDict(s, preserving_proto_field_name=True)

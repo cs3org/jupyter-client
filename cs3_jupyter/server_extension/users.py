@@ -1,7 +1,6 @@
 from tornado import web
 from jupyter_server.utils import url_path_join
 from google.protobuf.json_format import MessageToDict
-from cs3_jupyter.cs3vfs.statuscodehandler import ErrorToHttpCode
 from .sharing import _CS3HandlerBase
 
 
@@ -20,9 +19,7 @@ class FindUsersHandler(_CS3HandlerBase):
         try:
             users = self.cs3.find_users(search, user_type=user_type)
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
         users_list = [
             MessageToDict(s, preserving_proto_field_name=True)
@@ -44,9 +41,7 @@ class FindGroupsHandler(_CS3HandlerBase):
             # We don't use GROUP_TYPE_FEDERATED, all groups are regular groups.
             groups = self.cs3.find_groups(search, "GROUP_TYPE_REGULAR")
         except Exception as e:
-            http_code = ErrorToHttpCode().map_exception_to_http_code(e)
-            self.set_status(http_code)
-            self.write({"error": str(e)})
+            self.write_cs3_error(e)
             return
         groups_list = [
             MessageToDict(s, preserving_proto_field_name=True)

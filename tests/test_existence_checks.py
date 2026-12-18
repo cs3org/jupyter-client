@@ -10,6 +10,7 @@ from cs3client.exceptions import (
 )
 
 from cs3_jupyter.cs3largefilemanager import CS3LargeFileManager
+from cs3_jupyter.cs3vfs.statuscodehandler import StorageAuthError, StorageUnavailableError
 
 from conftest import DIR, make_manager
 
@@ -53,7 +54,7 @@ def test_existence_check_retries_an_expired_token(manager, patch_cs3, monkeypatc
 def test_existence_check_raises_when_the_retry_fails_too(manager, patch_cs3, monkeypatch, method, path):
     fail_stat(monkeypatch, patch_cs3, [AuthenticationException("expired"), AuthenticationException("expired")])
 
-    with pytest.raises(PermissionError, match="Authentication failed"):
+    with pytest.raises(StorageAuthError):
         getattr(manager, method)(path)
 
 
@@ -61,7 +62,7 @@ def test_existence_check_raises_when_the_retry_fails_too(manager, patch_cs3, mon
 def test_existence_check_raises_when_reva_cannot_be_reached(manager, patch_cs3, monkeypatch, method, path):
     calls = fail_stat(monkeypatch, patch_cs3, [UnavailableException("failed to connect to all addresses")])
 
-    with pytest.raises(OSError, match="failed to connect"):
+    with pytest.raises(StorageUnavailableError):
         getattr(manager, method)(path)
     assert (len(calls), manager.auth.refreshes) == (1, 0)
 
@@ -73,7 +74,7 @@ def test_existence_check_raises_when_the_login_cannot_reach_reva(manager, monkey
 
     monkeypatch.setattr(manager.auth, "get_token", get_token)
 
-    with pytest.raises(OSError, match="failed to connect"):
+    with pytest.raises(StorageUnavailableError):
         getattr(manager, method)(path)
 
 
