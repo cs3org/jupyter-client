@@ -16,9 +16,9 @@ import time
 from anyio.to_thread import run_sync
 
 from .cs3file import CS3File
-from .utils import resource_from_path, retry_on_auth_failure, translate_cs3_errors, StatResult
+from .utils import AUTH_FAILURES, resource_from_path, retry_on_auth_failure, translate_cs3_errors, StatResult
 from cs3client.cs3resource import Resource
-from cs3client.exceptions import NotFoundException
+from cs3client.exceptions import NotFoundException, PermissionDeniedException, UnavailableException, UnknownException
 from contextlib import contextmanager
 from collections.abc import Generator
 from tornado import web
@@ -104,37 +104,46 @@ class CS3VirtualFileSystem:
         finally:
             cs3_file.close()
 
+    def _stat_or_none(self, path: str):
+        """Stat `path`, or None if it is not there, read like os.path.exists.
+
+        Not there is not found, permission denied, or one of reva's own
+        unknown errors, as some are ordinary path errors (EOS's ENOTDIR comes
+        back as an internal error). Every other failure raises. That includes
+        an authentication failure, which the retry around the callers must
+        see: answering "not there" with an expired token would let a new or
+        copied file take a name that is in use, and a rename skip its 409,
+        while the write that follows succeeds once its own retry refreshed
+        the token. And reva being unreachable, which would make files
+        silently disappear.
+        """
+        try:
+            ## same Stat as is_file/is_dir/lstat/access - served once per path
+            return self._stat_cached(path)
+        except UnavailableException:
+            raise  # a kind of UnknownException, but says nothing about the path
+        except (PermissionDeniedException, UnknownException):
+            return None
+
+    @translate_cs3_errors
     @retry_on_auth_failure
     def vfs_exists(self, path: str) -> bool:
         """Check if path exists."""
-        try:
-            ## same Stat as is_file/is_dir/lstat/access - served once per path
-            return self._stat_cached(path) is not None
-        except Exception:
-            return False
+        return self._stat_or_none(path) is not None
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def is_file(self, path: str) -> bool:
         """Check if path is a file."""
-        try:
-            result = self._stat_cached(path)
-            if result is None:
-                return False
+        info = self._stat_or_none(path)
+        return info is not None and info.type == cs3spr.ResourceType.RESOURCE_TYPE_FILE
 
-            return hasattr(result, 'type') and result.type == cs3spr.ResourceType.RESOURCE_TYPE_FILE
-        except Exception:
-            return False
-
+    @translate_cs3_errors
     @retry_on_auth_failure
     def is_dir(self, path: str) -> bool:
         """Check if path is a directory."""
-        try:
-            result = self._stat_cached(path)
-            if result is None:
-                return False
-            return result.type == cs3spr.ResourceType.RESOURCE_TYPE_CONTAINER
-        except Exception:
-            return False
+        info = self._stat_or_none(path)
+        return info is not None and info.type == cs3spr.ResourceType.RESOURCE_TYPE_CONTAINER
 
     def relative_path(self, path: str) -> str:
         """Get the path relative to the root_path
@@ -323,18 +332,16 @@ class CS3VirtualFileSystem:
             ## size and mtime just changed, and save() stats right after
             self.note_cs3_change(path)
 
+    @translate_cs3_errors
     @retry_on_auth_failure
     def get_dir_size(self, path: str) -> int:
         """Calculate total size of directory and subdirectories using CS3 stat."""
         try:
             resource = resource_from_path(path)
-            try:
-                result = self.client.file.stat(
-                    self.auth.get_token(),
-                    resource,
-                )
-            except Exception as e:
-                self.status_handler.handle_errors(e)
+            result = self.client.file.stat(
+                self.auth.get_token(),
+                resource,
+            )
 
             # Get stat info which includes tree_size in opaque metadata
             stat_result = StatResult(result)
@@ -359,6 +366,9 @@ class CS3VirtualFileSystem:
             # Fallback to directory size (not including subdirectories)
             return stat_result.st_size
 
+        ## like upstream's du, any other failure gives 0 and a warning
+        except AUTH_FAILURES:
+            raise
         except Exception as e:
             self.log.warning(f"Error calculating directory size for {path}: {e}")
             return 0

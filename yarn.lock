@@ -61,6 +61,7 @@ __metadata:
     "@eslint/js": ^9.39.2
     "@jupyter/builder": ^1.3.1
     "@jupyterlab/application": ^4.5.1
+    "@jupyterlab/coreutils": ^6.5.4
     "@jupyterlab/docmanager": ^4.5.1
     "@jupyterlab/filebrowser": ^4.5.1
     "@jupyterlab/services": ^7.5.1
