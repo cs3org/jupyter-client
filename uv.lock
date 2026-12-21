@@ -522,7 +522,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "cs3apis", specifier = "==0.2.20261117.7877352" },
-    { name = "cs3client", specifier = "==1.8.0" },
+    { name = "cs3client", specifier = "==1.9.0" },
     { name = "jupyter-server", specifier = ">=2.0.1,<3" },
     { name = "protobuf", specifier = "==6.33.5" },
 ]
@@ -546,7 +546,7 @@ wheels = [
 
 [[package]]
 name = "cs3client"
-version = "1.8.0"
+version = "1.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -558,9 +558,9 @@ dependencies = [
     { name = "pyopenssl" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c2/7a/e4dd0664701b2600cd98a9330c188666fd2c2c1cdf03c6097ee223676c6a/cs3client-1.8.0.tar.gz", hash = "sha256:a76d8a11237d5abfbaa001f182cb74223f80dc3463efcba023847616f2fa6330", size = 39244, upload-time = "2026-10-29T16:09:00.415Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a7/36/7e9a1936cd63355125352b5d2c7eb619cb184c7bde4330195fc2d8fb629c/cs3client-1.9.0.tar.gz", hash = "sha256:f8a778a660ce8059d77a7205bc0e44e058c4a225d3a918abdbc02bf1566fa6e9", size = 44560, upload-time = "2026-12-21T12:42:24.014Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/41/ac/5bd5a79341445b3db7c4deeee4ca78eff7d34017d6542bc2726cf5334572/cs3client-1.8.0-py3-none-any.whl", hash = "sha256:6718652de616698ad0661a24f98354d4d9fc13f11ec13b869c736b60006333ee", size = 35917, upload-time = "2026-10-29T16:08:59.365Z" },
+    { url = "https://files.pythonhosted.org/packages/3b/7a/3d0cbfa6625ba46ccd58324c60ffa56140510f6912760c6b92024af290ae/cs3client-1.9.0-py3-none-any.whl", hash = "sha256:455648b3cbbd97e28b5e2232c2c33014936f78c2acd83cd8ca092647e18dee61", size = 39453, upload-time = "2026-12-21T12:42:23.262Z" },
 ]
 
 [[package]]
